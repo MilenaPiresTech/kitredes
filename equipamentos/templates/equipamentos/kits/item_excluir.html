@@ -1,0 +1,65 @@
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}
+Excluir equipamento do kit
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-8">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h1 class="mb-4">
+                    Excluir equipamento do kit
+                </h1>
+
+                <div class="alert alert-danger">
+
+                    <p class="mb-2">
+                        Tem certeza que deseja remover
+                        <strong>
+                            {{ item.equipamento.nome }}
+                        </strong>
+                        do kit
+                        <strong>
+                            {{ item.kit.nome }}
+                        </strong>?
+                    </p>
+
+                    <p class="mb-0">
+                        O equipamento não será excluído do sistema.
+                        Apenas será removido deste kit.
+                    </p>
+
+                </div>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Sim, remover
+                    </button>
+
+                    <a href="{% url 'detalhes_kit' item.kit.id %}"
+                       class="btn btn-secondary">
+                        Cancelar
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

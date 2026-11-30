@@ -1,0 +1,111 @@
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}
+Etapas
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1>Etapas</h1>
+
+        <p class="text-muted">
+            Etapas das atividades práticas dos kits educacionais.
+        </p>
+    </div>
+
+    <a href="{% url 'nova_etapa' %}"
+       class="btn btn-primary">
+        Adicionar etapa
+    </a>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        {% if etapas %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Ordem</th>
+                            <th>Título</th>
+                            <th>Atividade</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for etapa in etapas %}
+
+                            <tr>
+
+                                <td>
+                                    {{ etapa.id }}
+                                </td>
+
+                                <td>
+                                    {{ etapa.ordem }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ etapa.titulo }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ etapa.atividade.titulo }}
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a href="{% url 'detalhes_etapa' etapa.id %}"
+                                       class="btn btn-sm btn-primary">
+                                        Detalhes
+                                    </a>
+
+                                    <a href="{% url 'editar_etapa' etapa.id %}"
+                                       class="btn btn-sm btn-warning">
+                                        Editar
+                                    </a>
+
+                                    <a href="{% url 'excluir_etapa' etapa.id %}"
+                                       class="btn btn-sm btn-danger">
+                                        Excluir
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info mb-0">
+                Nenhuma etapa cadastrada.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

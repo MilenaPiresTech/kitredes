@@ -78,4 +78,126 @@ urlpatterns = [
         views.excluir_equipamento,
         name='excluir_equipamento'
     ),
+
+    # =========================
+    # CRUD DE KIT
+    # =========================
+
+    path(
+        'kits/',
+        views.lista_kits,
+        name='lista_kits'
+    ),
+
+    path(
+        'kits/novo/',
+        views.novo_kit,
+        name='novo_kit'
+    ),
+
+    path(
+        'kits/<int:id>/',
+        views.detalhes_kit,
+        name='detalhes_kit'
+    ),
+
+    path(
+        'kits/<int:id>/editar/',
+        views.editar_kit,
+        name='editar_kit'
+    ),
+
+    path(
+        'kits/<int:id>/excluir/',
+        views.excluir_kit,
+        name='excluir_kit'
+    ),
+
+        # =========================
+    # ITENS DO KIT
+    # =========================
+
+    path(
+        'kits/<int:kit_id>/itens/novo/',
+        views.adicionar_item_kit,
+        name='adicionar_item_kit'
+    ),
+
+    path(
+        'kits/itens/<int:id>/editar/',
+        views.editar_item_kit,
+        name='editar_item_kit'
+    ),
+
+    path(
+        'kits/itens/<int:id>/excluir/',
+        views.excluir_item_kit,
+        name='excluir_item_kit'
+    ),
+
+        # =========================
+    # CRUD DE ATIVIDADE
+    # =========================
+
+    path(
+        'atividades/',
+        views.lista_atividades,
+        name='lista_atividades'
+    ),
+
+    path(
+        'atividades/nova/',
+        views.nova_atividade,
+        name='nova_atividade'
+    ),
+
+    path(
+        'atividades/<int:id>/',
+        views.detalhes_atividade,
+        name='detalhes_atividade'
+    ),
+
+    path(
+        'atividades/<int:id>/editar/',
+        views.editar_atividade,
+        name='editar_atividade'
+    ),
+
+    path(
+        'atividades/<int:id>/excluir/',
+        views.excluir_atividade,
+        name='excluir_atividade'
+    ),
+
+    # =========================
+# CRUD DE ETAPA
+# =========================
+
+path(
+    'etapas/',
+    views.lista_etapas,
+    name='lista_etapas'
+),
+path(
+    'etapas/nova/',
+    views.nova_etapa,
+    name='nova_etapa'
+),
+path(
+    'etapas/<int:id>/',
+    views.detalhes_etapa,
+    name='detalhes_etapa'
+),
+path(
+    'etapas/<int:id>/editar/',
+    views.editar_etapa,
+    name='editar_etapa'
+),
+path(
+    'etapas/<int:id>/excluir/',
+    views.excluir_etapa,
+    name='excluir_etapa'
+),
+
 ]
+

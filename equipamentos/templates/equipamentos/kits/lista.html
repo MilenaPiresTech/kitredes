@@ -1,0 +1,125 @@
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}
+Kits
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1>Kits</h1>
+        <p class="text-muted">
+            Kits educacionais para as atividades práticas de redes.
+        </p>
+    </div>
+
+    <a href="{% url 'novo_kit' %}"
+       class="btn btn-primary">
+        Adicionar kit
+    </a>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        {% if kits %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Imagem</th>
+                            <th>Nome</th>
+                            <th>Descrição</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for kit in kits %}
+
+                            <tr>
+
+                                <td>
+                                    {{ kit.id }}
+                                </td>
+
+                                <td>
+
+                                    {% if kit.imagem %}
+
+                                        <img src="{{ kit.imagem.url }}"
+                                             alt="{{ kit.nome }}"
+                                             style="width: 70px; height: 70px; object-fit: cover;"
+                                             class="rounded">
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            Sem imagem
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ kit.nome }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ kit.descricao|default:"Não informada" }}
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a href="{% url 'detalhes_kit' kit.id %}"
+                                       class="btn btn-sm btn-primary">
+                                        Detalhes
+                                    </a>
+
+                                    <a href="{% url 'editar_kit' kit.id %}"
+                                       class="btn btn-sm btn-warning">
+                                        Editar
+                                    </a>
+
+                                    <a href="{% url 'excluir_kit' kit.id %}"
+                                       class="btn btn-sm btn-danger">
+                                        Excluir
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info mb-0">
+                Nenhum kit cadastrado.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

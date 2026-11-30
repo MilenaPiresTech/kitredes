@@ -1,0 +1,164 @@
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}
+Detalhes da atividade
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-9">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h1 class="mb-4">
+                    {{ atividade.titulo }}
+                </h1>
+
+                <div class="mb-4">
+
+                    <h5>Kit</h5>
+
+                    <p>
+                        {{ atividade.kit.nome }}
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Objetivo</h5>
+
+                    <p>
+                        {{ atividade.objetivo }}
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Descrição</h5>
+
+                    {% if atividade.descricao %}
+
+                        <p>
+                            {{ atividade.descricao }}
+                        </p>
+
+                    {% else %}
+
+                        <p class="text-muted">
+                            Nenhuma descrição informada.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Organização</h5>
+
+                    <p>
+                        {{ atividade.organizacao|default:"Não informada" }}
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Produto esperado</h5>
+
+                    <p>
+                        {{ atividade.produto_esperado|default:"Não informado" }}
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Equipamentos utilizados</h5>
+
+                    {% if atividade.equipamentos.all %}
+
+                        <ul class="list-group">
+
+                            {% for equipamento in atividade.equipamentos.all %}
+
+                                <li class="list-group-item">
+                                    {{ equipamento.nome }}
+                                </li>
+
+                            {% empty %}
+
+                                <li class="list-group-item text-muted">
+                                    Nenhum equipamento associado.
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Etapas</h5>
+
+                    {% if atividade.etapas.all %}
+
+                        <ol class="list-group list-group-numbered">
+
+                            {% for etapa in atividade.etapas.all %}
+
+                                <li class="list-group-item">
+                                    {{ etapa.titulo }}
+                                </li>
+
+                            {% empty %}
+
+                                <li class="list-group-item text-muted">
+                                    Nenhuma etapa cadastrada.
+                                </li>
+
+                            {% endfor %}
+
+                        </ol>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="mt-4">
+
+                    <a href="{% url 'editar_atividade' atividade.id %}"
+                       class="btn btn-warning">
+                        Editar
+                    </a>
+
+                    <a href="{% url 'excluir_atividade' atividade.id %}"
+                       class="btn btn-danger">
+                        Excluir
+                    </a>
+
+                    <a href="{% url 'lista_atividades' %}"
+                       class="btn btn-secondary">
+                        Voltar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

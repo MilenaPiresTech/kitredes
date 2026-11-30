@@ -1,0 +1,93 @@
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}
+Detalhes da etapa
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-9">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h1 class="mb-4">
+                    {{ etapa.titulo }}
+                </h1>
+
+                <div class="mb-4">
+
+                    <h5>Atividade</h5>
+
+                    <p>
+                        {{ etapa.atividade.titulo }}
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Ordem</h5>
+
+                    <p>
+                        {{ etapa.ordem }}
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5>Descrição</h5>
+
+                    <p>
+                        {{ etapa.descricao }}
+                    </p>
+
+                </div>
+
+                {% if etapa.imagem %}
+
+                    <div class="mb-4">
+
+                        <h5>Imagem</h5>
+
+                        <img src="{{ etapa.imagem.url }}"
+                             alt="{{ etapa.titulo }}"
+                             class="img-fluid rounded"
+                             style="max-height: 400px;">
+
+                    </div>
+
+                {% endif %}
+
+                <div class="mt-4">
+
+                    <a href="{% url 'editar_etapa' etapa.id %}"
+                       class="btn btn-warning">
+                        Editar
+                    </a>
+
+                    <a href="{% url 'excluir_etapa' etapa.id %}"
+                       class="btn btn-danger">
+                        Excluir
+                    </a>
+
+                    <a href="{% url 'lista_etapas' %}"
+                       class="btn btn-secondary">
+                        Voltar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

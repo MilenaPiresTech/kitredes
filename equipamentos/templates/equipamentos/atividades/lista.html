@@ -1,0 +1,113 @@
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}
+Atividades
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1>Atividades</h1>
+
+        <p class="text-muted">
+            Atividades práticas dos kits educacionais.
+        </p>
+    </div>
+
+    <a href="{% url 'nova_atividade' %}"
+       class="btn btn-primary">
+        Adicionar atividade
+    </a>
+
+</div>
+
+<div class="card shadow-sm">
+
+    <div class="card-body">
+
+        {% if atividades %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Kit</th>
+                            <th>Organização</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for atividade in atividades %}
+
+                            <tr>
+
+                                <td>
+                                    {{ atividade.id }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ atividade.titulo }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ atividade.kit.nome }}
+                                </td>
+
+                                <td>
+                                    {{ atividade.organizacao|default:"Não informada" }}
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a href="{% url 'detalhes_atividade' atividade.id %}"
+                                       class="btn btn-sm btn-primary">
+                                        Detalhes
+                                    </a>
+
+                                    <a href="{% url 'editar_atividade' atividade.id %}"
+                                       class="btn btn-sm btn-warning">
+                                        Editar
+                                    </a>
+
+                                    <a href="{% url 'excluir_atividade' atividade.id %}"
+                                       class="btn btn-sm btn-danger">
+                                        Excluir
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info mb-0">
+                Nenhuma atividade cadastrada.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
