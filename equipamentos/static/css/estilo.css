@@ -175,3 +175,699 @@ body {
     }
 
 }
+
+
+/* =========================
+   FORMULÁRIOS
+========================= */
+
+.form-kitredes {
+    background-color: #ffffff;
+    border: 1px solid #e2e9e4;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(30, 70, 45, 0.05);
+}
+
+.form-kitredes label {
+    color: var(--texto);
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.form-kitredes input,
+.form-kitredes select,
+.form-kitredes textarea {
+    border: 1px solid #d7e1da;
+    border-radius: 8px;
+    padding: 11px 13px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-kitredes input:focus,
+.form-kitredes select:focus,
+.form-kitredes textarea:focus {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(22, 134, 83, 0.12);
+    outline: none;
+}
+
+.form-kitredes .form-text {
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.form-kitredes .text-danger {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Campos com destaque azul */
+
+.form-kitredes.form-aluno input:focus,
+.form-kitredes.form-aluno select:focus,
+.form-kitredes.form-aluno textarea:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(36, 118, 199, 0.12);
+}
+
+/* Botões */
+
+.btn-azul {
+    background-color: var(--azul);
+    border-color: var(--azul);
+    color: #ffffff;
+}
+
+.btn-azul:hover {
+    background-color: #195d9f;
+    border-color: #195d9f;
+    color: #ffffff;
+}
+
+/* Títulos de páginas */
+
+.titulo-pagina {
+    color: var(--verde-escuro);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.texto-secundario {
+    color: var(--texto-secundario);
+}
+
+/* Responsividade dos formulários */
+
+@media (max-width: 576px) {
+    .form-kitredes {
+        padding: 20px;
+    }
+}
+
+
+/* =========================
+   PAINÉIS E CARTÕES
+========================= */
+
+.painel-kitredes {
+    background-color: #ffffff;
+    border: 1px solid #e2e9e4;
+    border-radius: 14px;
+    padding: 25px;
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.painel-kitredes:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(30, 70, 45, 0.08);
+}
+
+.painel-verde {
+    border-top: 4px solid var(--verde);
+}
+
+.painel-azul {
+    border-top: 4px solid var(--azul);
+}
+
+.painel-icone {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.painel-icone-verde {
+    background-color: var(--verde-claro);
+    color: var(--verde);
+}
+
+.painel-icone-azul {
+    background-color: var(--azul-claro);
+    color: var(--azul);
+}
+
+.painel-kitredes h3,
+.painel-kitredes h4 {
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.painel-kitredes p {
+    color: var(--texto-secundario);
+}
+
+/* Indicadores */
+
+.indicador-kitredes {
+    background-color: #ffffff;
+    border: 1px solid #e2e9e4;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.indicador-kitredes .valor {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--verde-escuro);
+}
+
+.indicador-kitredes .descricao {
+    color: var(--texto-secundario);
+    font-size: 14px;
+}
+
+/* Cartões de atividades */
+
+.card-atividade {
+    background-color: #ffffff;
+    border: 1px solid #e2e9e4;
+    border-radius: 12px;
+    padding: 22px;
+    height: 100%;
+    transition: 0.2s;
+}
+
+.card-atividade:hover {
+    border-color: var(--azul);
+    box-shadow: 0 5px 16px rgba(36, 118, 199, 0.08);
+}
+
+.card-atividade h5 {
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.card-atividade p {
+    color: var(--texto-secundario);
+}
+
+
+/* =========================
+   STATUS DAS ATIVIDADES
+========================= */
+
+.status-atividade {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Pendente */
+
+.status-pendente {
+    background-color: #f0f2f1;
+    color: #68766e;
+}
+
+/* Em andamento */
+
+.status-andamento {
+    background-color: var(--amarelo-claro);
+    color: #967019;
+}
+
+/* Concluída */
+
+.status-concluida {
+    background-color: var(--verde-claro);
+    color: var(--verde-escuro);
+}
+
+/* Etapas */
+
+.etapa-atividade {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e8eeea;
+}
+
+.etapa-atividade:last-child {
+    border-bottom: none;
+}
+
+.etapa-numero {
+    min-width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--azul-claro);
+    color: var(--azul);
+    font-weight: 700;
+}
+
+.etapa-concluida .etapa-numero {
+    background-color: var(--verde-claro);
+    color: var(--verde);
+}
+
+/* Barra de progresso */
+
+.progresso-kitredes {
+    height: 9px;
+    background-color: #e8eeea;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progresso-kitredes .progresso-preenchido {
+    height: 100%;
+    background-color: var(--verde);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+
+/* =========================
+   MENSAGENS E ALERTAS
+========================= */
+
+.alerta-kitredes {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+}
+
+.alerta-kitredes i {
+    font-size: 20px;
+}
+
+.alerta-sucesso {
+    background-color: var(--verde-claro);
+    color: var(--verde-escuro);
+    border-color: #c9e5d2;
+}
+
+.alerta-erro {
+    background-color: #fcebea;
+    color: #a83232;
+    border-color: #f3cccc;
+}
+
+.alerta-aviso {
+    background-color: var(--amarelo-claro);
+    color: #856515;
+    border-color: #f1dfa0;
+}
+
+.alerta-info {
+    background-color: var(--azul-claro);
+    color: #195d9f;
+    border-color: #c9def4;
+}
+
+.alerta-kitredes strong {
+    display: block;
+    margin-bottom: 3px;
+}
+
+.alerta-kitredes p {
+    margin: 0;
+    font-size: 14px;
+}
+
+
+/* =========================
+   BOTÕES DO SISTEMA
+========================= */
+
+.btn-secundario-kitredes {
+    background-color: #eef2ef;
+    border: 1px solid #dce5df;
+    color: var(--texto);
+}
+
+.btn-secundario-kitredes:hover {
+    background-color: #e0e8e2;
+    color: var(--texto);
+}
+
+.btn-editar-kitredes {
+    background-color: var(--azul);
+    border: 1px solid var(--azul);
+    color: #fff;
+}
+
+.btn-editar-kitredes:hover {
+    background-color: #195d9f;
+    color: #fff;
+}
+
+.btn-excluir-kitredes {
+    background-color: #c83e3e;
+    border: 1px solid #c83e3e;
+    color: #fff;
+}
+
+.btn-excluir-kitredes:hover {
+    background-color: #a82e2e;
+    color: #fff;
+}
+
+.btn-kitredes,
+.btn-azul,
+.btn-secundario-kitredes,
+.btn-editar-kitredes,
+.btn-excluir-kitredes {
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+
+/* =========================
+   TABELAS E LISTAS
+========================= */
+
+.tabela-kitredes {
+    background-color: #fff;
+    border: 1px solid #e2e9e4;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tabela-kitredes table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.tabela-kitredes thead th {
+    background-color: var(--verde-claro);
+    color: var(--verde-escuro);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 15px;
+    border-bottom: 1px solid #dce9df;
+    white-space: nowrap;
+}
+
+.tabela-kitredes tbody td {
+    padding: 14px 15px;
+    color: var(--texto);
+    border-color: #edf1ee;
+}
+
+.tabela-kitredes tbody tr:hover {
+    background-color: #f7faf8;
+}
+
+.tabela-kitredes .acoes-tabela {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.lista-kitredes {
+    background-color: #fff;
+    border: 1px solid #e2e9e4;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.lista-kitredes .item-lista {
+    padding: 16px 20px;
+    border-bottom: 1px solid #edf1ee;
+    transition: background-color 0.2s ease;
+}
+
+.lista-kitredes .item-lista:last-child {
+    border-bottom: none;
+}
+
+.lista-kitredes .item-lista:hover {
+    background-color: #f7faf8;
+}
+
+.lista-kitredes .item-lista strong {
+    color: var(--texto);
+}
+
+.lista-kitredes .item-lista p {
+    color: var(--texto-secundario);
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .tabela-kitredes {
+        overflow-x: auto;
+    }
+}
+
+
+/* =========================
+   PESQUISA E FILTROS
+========================= */
+
+.filtros-kitredes {
+    background-color: #fff;
+    border: 1px solid #e2e9e4;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 22px;
+}
+
+.filtros-kitredes label {
+    color: var(--texto);
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.filtros-kitredes input,
+.filtros-kitredes select {
+    border: 1px solid #d7e1da;
+    border-radius: 8px;
+    padding: 10px 12px;
+    width: 100%;
+}
+
+.filtros-kitredes input:focus,
+.filtros-kitredes select:focus {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(22, 134, 83, 0.12);
+    outline: none;
+}
+
+/* Paginação */
+
+.paginacao-kitredes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 25px;
+}
+
+.paginacao-kitredes a,
+.paginacao-kitredes span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #dce5df;
+    color: var(--texto);
+    text-decoration: none;
+    background-color: #fff;
+}
+
+.paginacao-kitredes a:hover,
+.paginacao-kitredes .pagina-atual {
+    background-color: var(--verde);
+    border-color: var(--verde);
+    color: #fff;
+}
+ 
+
+/* =========================
+   TELA DE LOGIN
+========================= */
+
+.login-container {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 25px 0;
+}
+
+.login-cabecalho {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.login-cabecalho h1 {
+    color: var(--verde-escuro);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.login-cabecalho p {
+    color: var(--texto-secundario);
+}
+
+.login-dividido {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.login-professor,
+.login-aluno {
+    background-color: #fff;
+    border-radius: 16px;
+    padding: 35px;
+    text-align: center;
+    border: 1px solid #e2e9e4;
+    border-top: 5px solid;
+    box-shadow: 0 5px 18px rgba(30, 70, 45, 0.05);
+}
+
+.login-professor {
+    border-top-color: var(--verde);
+}
+
+.login-aluno {
+    border-top-color: var(--azul);
+}
+
+.login-icone {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    font-size: 32px;
+}
+
+.login-professor .login-icone {
+    background-color: var(--verde-claro);
+    color: var(--verde);
+}
+
+.login-aluno .login-icone {
+    background-color: var(--azul-claro);
+    color: var(--azul);
+}
+
+.login-professor h2,
+.login-aluno h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--texto);
+    margin-bottom: 10px;
+}
+
+.login-professor > p,
+.login-aluno > p {
+    color: var(--texto-secundario);
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+@media (max-width: 768px) {
+    .login-dividido {
+        grid-template-columns: 1fr;
+    }
+
+    .login-professor,
+    .login-aluno {
+        padding: 25px;
+    }
+}
+
+
+/* =========================
+   FORMULÁRIOS DE LOGIN
+========================= */
+
+.form-login {
+    margin-top: 25px;
+}
+
+.form-login label {
+    display: block;
+    color: var(--texto);
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.form-login input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d7e1da;
+    border-radius: 8px;
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-login input:focus {
+    outline: none;
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(22, 134, 83, 0.12);
+}
+
+.form-login.form-aluno input:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(36, 118, 199, 0.12);
+}
+
+.link-recuperar {
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.link-professor {
+    color: var(--verde);
+}
+
+.link-aluno {
+    color: var(--azul);
+}
+
+.link-recuperar:hover,
+.login-cadastro a:hover {
+    text-decoration: underline;
+}
+
+.login-cadastro {
+    margin-top: 22px;
+    margin-bottom: 0;
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+.login-cadastro a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.form-login button {
+    padding: 12px;
+}
