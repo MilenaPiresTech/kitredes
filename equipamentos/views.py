@@ -21,6 +21,9 @@ from .forms import (
 def dashboard(request):
     return render(request, 'equipamentos/dashboard.html')
 
+def login(request):
+    return render(request, 'equipamentos/login.html')
+
 
 # CRUD DE CATEGORIA
 

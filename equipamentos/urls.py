@@ -4,13 +4,20 @@ from . import views
 
 
 urlpatterns = [
-    # Dashboard
-    path(
-        '',
-        views.dashboard,
-        name='dashboard'
-    ),
 
+ # Página inicial
+    path(
+    'inicio/',
+    views.dashboard,
+    name='inicio'
+),
+
+# Página de login
+    path(
+    'login/',
+    views.login,
+    name='login'
+),
     # =========================
     # CRUD DE CATEGORIA
     # =========================

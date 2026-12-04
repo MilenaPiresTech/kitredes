@@ -1,0 +1,151 @@
+
+/* CORES PRINCIPAIS */
+:root {
+    --verde-principal: #168653;
+    --verde-escuro: #106b40;
+    --azul-principal: #2476c7;
+    --azul-escuro: #185b9c;
+    --fundo: #f7f9fc;
+    --texto: #263238;
+    --texto-secundario: #6c757d;
+    --borda: #e5eaf0;
+}
+
+/* CONFIGURAÇÕES GERAIS */
+body {
+    background-color: var(--fundo);
+    color: var(--texto);
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* MENU SUPERIOR */
+.navbar-kit {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--borda);
+    padding: 16px 0;
+}
+
+.navbar-brand {
+    color: var(--verde-principal);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.navbar-brand:hover {
+    color: var(--verde-escuro);
+}
+
+.navbar-brand i {
+    color: var(--azul-principal);
+    margin-right: 6px;
+}
+
+.navbar-kit .nav-link {
+    color: var(--texto);
+    font-weight: 500;
+    margin-left: 15px;
+}
+
+.navbar-kit .nav-link:hover {
+    color: var(--verde-principal);
+}
+
+/* DASHBOARD */
+.dashboard-titulo {
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.dashboard-subtitulo {
+    color: var(--texto-secundario);
+}
+
+/* CARTÕES */
+.card-kit {
+    background-color: #ffffff;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-kit:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(30, 60, 90, 0.08);
+}
+
+.card-kit .card-body {
+    padding: 25px;
+}
+
+.icone-card {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.icone-verde {
+    background-color: #e5f5ed;
+    color: var(--verde-principal);
+}
+
+.icone-azul {
+    background-color: #e8f1fc;
+    color: var(--azul-principal);
+}
+
+.card-kit h5 {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.card-kit p {
+    color: var(--texto-secundario);
+    min-height: 48px;
+}
+
+/* BOTÕES */
+.btn-kit {
+    background-color: var(--verde-principal);
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 17px;
+    font-weight: 500;
+}
+
+.btn-kit:hover {
+    background-color: var(--verde-escuro);
+    color: #ffffff;
+}
+
+.btn-kit-azul {
+    background-color: var(--azul-principal);
+    color: #ffffff;
+}
+
+.btn-kit-azul:hover {
+    background-color: var(--azul-escuro);
+    color: #ffffff;
+}
+
+/* RODAPÉ */
+.footer-kit {
+    background-color: #ffffff;
+    border-top: 1px solid var(--borda);
+    color: var(--texto-secundario);
+    padding: 20px 0;
+    font-size: 13px;
+}
