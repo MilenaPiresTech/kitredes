@@ -143,21 +143,21 @@ class KitForm(forms.ModelForm):
         }
 
         def clean_nome(self):    #========================== gustavo mecheu
-        nome = self.cleaned_data['nome']
+          nome = self.cleaned_data['nome']
 
-        if len(nome.strip()) < 3:
+          if len(nome.strip()) < 3:
             raise forms.ValidationError(
                 'O nome deve possuir pelo menos 3 caracteres.'
             )
 
-        if Kit.objects.exclude(pk=self.instance.pk).filter(nome__iexact=nome.strip()).exists():
+          if Kit.objects.exclude(pk=self.instance.pk).filter(nome__iexact=nome.strip()).exists():
             raise forms.ValidationError(
                 'Já existe um kit com esse nome.'
             )
 
-        return nome   #troquei esse trecho gustavo
+          return nome   #troquei esse trecho gustavo
 
-
+#  ======================================  gustavo: mechi a aqui tbm e add mais um bloco pra evitar um possivel erro de integridade
 class ItemKitForm(forms.ModelForm):
     class Meta:
         model = ItemKit
@@ -180,6 +180,10 @@ class ItemKitForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, kit=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.kit = kit or getattr(self.instance, 'kit', None)
+
     def clean_quantidade(self):
         quantidade = self.cleaned_data['quantidade']
 
@@ -190,7 +194,23 @@ class ItemKitForm(forms.ModelForm):
 
         return quantidade
 
+    def clean_equipamento(self):
+        equipamento = self.cleaned_data['equipamento']
 
+        if self.kit:
+            ja_existe = ItemKit.objects.filter(
+                kit=self.kit,
+                equipamento=equipamento
+            ).exclude(pk=self.instance.pk).exists()
+
+            if ja_existe:
+                raise forms.ValidationError(
+                    'Esse equipamento já está nesse kit.'
+                )
+
+        return equipamento
+
+# ================================================================================
 class AtividadeForm(forms.ModelForm):
     equipamentos = forms.ModelMultipleChoiceField(
         queryset=Equipamento.objects.all(),
