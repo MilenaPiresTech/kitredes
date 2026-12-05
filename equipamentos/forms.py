@@ -308,7 +308,7 @@ class EtapaForm(forms.ModelForm):
                 }
             ),
         }
-
+# ================================================== gustavo mecheu 
     def clean_titulo(self):
         titulo = self.cleaned_data['titulo']
 
@@ -328,12 +328,6 @@ class EtapaForm(forms.ModelForm):
             )
 
         return ordem
-    def clean_titulo(self):
-        titulo = self.cleaned_data['titulo']
+    #removi um bloco de codigo def clean titulo < 5 ; que estava duplicado, se sobrepondo ao padrao que e 3
 
-        if len(titulo.strip()) < 5:
-            raise forms.ValidationError(
-                'O título deve possuir pelo menos 5 caracteres.'
-            )
-
-        return titulo
+    #====================================================================
