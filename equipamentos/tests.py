@@ -5,7 +5,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import AutorizacaoAcesso, Categoria, Equipamento, Kit, Perfil
+from .forms import EtapaForm
+from .models import Atividade, AutorizacaoAcesso, Categoria, Equipamento, Etapa, Kit, Perfil
 from .views import MAX_TENTATIVAS_CODIGO
 
 
@@ -252,3 +253,43 @@ class BuscaFiltroPaginacaoTest(TestCase):
             Equipamento.objects.create(nome=f'Cabo extra {i}', categoria=self.cabos, quantidade=1)
         resposta = self.client.get(reverse('lista_equipamentos'), {'q': 'Cabo'})
         self.assertContains(resposta, 'page=2&q=Cabo')
+
+
+class OrdemEtapaUnicaTest(TestCase):
+
+    def setUp(self):
+        categoria = Categoria.objects.create(nome='Cabos')
+        self.kit = Kit.objects.create(nome='Kit Ethernet')
+        self.atividade = Atividade.objects.create(
+            titulo='Montagem de cabos', objetivo='x', kit=self.kit
+        )
+        Etapa.objects.create(
+            titulo='Separar materiais', descricao='d', ordem=1,
+            atividade=self.atividade
+        )
+
+    def test_banco_recusa_duas_etapas_com_mesma_ordem(self):
+        from django.db import IntegrityError, transaction
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Etapa.objects.create(
+                titulo='Outra', descricao='d', ordem=1,
+                atividade=self.atividade
+            )
+
+    def test_formulario_mostra_erro_para_ordem_repetida(self):
+        form = EtapaForm(data={
+            'titulo': 'Crimpar', 'descricao': 'd', 'ordem': 1,
+            'atividade': self.atividade.id,
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn('ordem', form.errors)
+
+    def test_mesma_ordem_em_outra_atividade_e_permitida(self):
+        outra = Atividade.objects.create(
+            titulo='Teste de cabos', objetivo='x', kit=self.kit
+        )
+        form = EtapaForm(data={
+            'titulo': 'Testar', 'descricao': 'd', 'ordem': 1,
+            'atividade': outra.id,
+        })
+        self.assertTrue(form.is_valid(), form.errors)
