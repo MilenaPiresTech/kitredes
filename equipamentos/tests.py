@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import AutorizacaoAcesso, Categoria, Perfil
+from .views import MAX_TENTATIVAS_CODIGO
 
 
 class PermissoesCRUDTest(TestCase):
@@ -120,3 +121,69 @@ class LogoutTest(TestCase):
         self.client.login(username='GBI12345', password='senhaforte123')
         self.client.get(reverse('logout'))
         self.assertIn('_auth_user_id', self.client.session)
+
+
+class LimiteTentativasCodigoTest(TestCase):
+
+    def setUp(self):
+        AutorizacaoAcesso.objects.create(
+            matricula='GBI12345',
+            email='aluno1@ifbaiano.edu.br',
+            tipo_usuario=AutorizacaoAcesso.ALUNO,
+            situacao=AutorizacaoAcesso.CURSANDO,
+        )
+        self.dados = {
+            'matricula': 'GBI12345',
+            'nome': 'Aluno Um',
+            'email': 'aluno1@ifbaiano.edu.br',
+            'semestre': '3',
+            'senha': 'senhaforte123',
+            'confirmar_senha': 'senhaforte123',
+        }
+
+    def _solicitar_codigo(self):
+        enviado = {}
+
+        def captura(subject, message, from_email, recipient_list, **kwargs):
+            enviado['mensagem'] = message
+            return 1
+
+        with mock.patch('equipamentos.views.send_mail', side_effect=captura):
+            self.client.post(reverse('cadastro_aluno'), self.dados)
+
+        return re.search(r'\d{6}', enviado['mensagem']).group(0)
+
+    def _confirmar(self, codigo):
+        return self.client.post(
+            reverse('cadastro_aluno'),
+            {**self.dados, 'codigo_enviado': '1', 'codigo_verificacao': codigo}
+        )
+
+    def test_codigo_bloqueia_apos_5_erros_mesmo_se_correto(self):
+        codigo = self._solicitar_codigo()
+        for _ in range(MAX_TENTATIVAS_CODIGO):
+            self._confirmar('000000')
+
+        resposta = self._confirmar(codigo)
+
+        self.assertFalse(User.objects.filter(username='GBI12345').exists())
+        self.assertContains(resposta, 'Solicite um novo código')
+
+    def test_quatro_erros_ainda_permitem_codigo_certo(self):
+        codigo = self._solicitar_codigo()
+        for _ in range(MAX_TENTATIVAS_CODIGO - 1):
+            self._confirmar('000000')
+
+        self._confirmar(codigo)
+
+        self.assertTrue(User.objects.filter(username='GBI12345').exists())
+
+    def test_novo_codigo_zera_o_bloqueio(self):
+        self._solicitar_codigo()
+        for _ in range(MAX_TENTATIVAS_CODIGO):
+            self._confirmar('000000')
+
+        novo_codigo = self._solicitar_codigo()
+        self._confirmar(novo_codigo)
+
+        self.assertTrue(User.objects.filter(username='GBI12345').exists())
