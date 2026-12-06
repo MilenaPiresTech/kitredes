@@ -1,3 +1,14 @@
+import secrets
+from datetime import timedelta
+
+from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.models import User
+from django.core.mail import send_mail
+from django.db import transaction
+from django.shortcuts import render, redirect
+from django.utils import timezone
+
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import (
@@ -7,6 +18,10 @@ from .models import (
     ItemKit,
     Atividade,
     Etapa,
+    AutorizacaoAcesso,
+    Perfil,
+    CodigoVerificacao,
+    SolicitacaoProfessor,
 )
 
 from .forms import (
@@ -21,11 +36,246 @@ from .forms import (
 def dashboard(request):
     return render(request, 'equipamentos/dashboard.html')
 
+
 def login(request):
-    return render(request, 'equipamentos/login.html')
+    erro = None
+
+    if request.method == 'POST':
+        if 'matricula_aluno' in request.POST:
+            matricula = request.POST.get('matricula_aluno', '').strip()
+            senha = request.POST.get('senha_aluno', '')
+            tipo_esperado = 'aluno'
+
+        elif 'matricula_professor' in request.POST:
+            matricula = request.POST.get('matricula_professor', '').strip()
+            senha = request.POST.get('senha_professor', '')
+            tipo_esperado = 'professor'
+
+        else:
+            matricula = ''
+            senha = ''
+            tipo_esperado = None
+
+        usuario = authenticate(
+            request,
+            username=matricula,
+            password=senha
+        )
+
+        if usuario is not None:
+            try:
+                perfil = usuario.perfil
+            except Perfil.DoesNotExist:
+                perfil = None
+
+            if perfil and perfil.tipo_usuario == tipo_esperado:
+                auth_login(request, usuario)
+                return redirect('inicio')
+
+        erro = 'Matrícula ou senha inválida.'
+
+    return render(
+        request,
+        'equipamentos/login.html',
+        {'erro': erro}
+    )
+
+
 
 def cadastro_aluno(request):
-    return render(request, 'equipamentos/cadastro_aluno.html')
+    erro = None
+    sucesso = None
+    verificacao_pendente = False
+    dados = {}
+
+    if request.method == 'POST':
+        matricula = request.POST.get('matricula', '').strip()
+        nome = request.POST.get('nome', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        semestre = request.POST.get('semestre', '').strip()
+        senha = request.POST.get('senha', '')
+        confirmar_senha = request.POST.get('confirmar_senha', '')
+        codigo = request.POST.get('codigo_verificacao', '').strip()
+
+        # Identifica se o aluno está na etapa de confirmação.
+        etapa_confirmacao = request.POST.get('codigo_enviado') == '1'
+        verificacao_pendente = etapa_confirmacao
+
+        dados = {
+            'matricula': matricula,
+            'nome': nome,
+            'email': email,
+            'semestre': semestre,
+        }
+
+        # Valida os dados informados.
+        if not all([matricula, nome, email, semestre, senha, confirmar_senha]):
+            erro = 'Preencha todos os campos.'
+
+        elif semestre not in ['1', '2', '3', '4', '5']:
+            erro = 'Selecione um semestre válido.'
+
+        elif senha != confirmar_senha:
+            erro = 'As senhas informadas não são iguais.'
+
+        elif len(senha) < 8:
+            erro = 'A senha deve possuir pelo menos 8 caracteres.'
+
+        else:
+            # Confere a autorização do aluno.
+            autorizacao = AutorizacaoAcesso.objects.filter(
+                matricula=matricula,
+                email__iexact=email,
+                tipo_usuario=AutorizacaoAcesso.ALUNO,
+                autorizado=True
+            ).first()
+
+            if not autorizacao:
+                erro = (
+                    'Matrícula e e-mail não encontrados na lista de alunos '
+                    'autorizados. Confira os dados ou procure o responsável.'
+                )
+
+            elif autorizacao.situacao not in [
+                AutorizacaoAcesso.CURSANDO,
+                AutorizacaoAcesso.CONCLUIDA
+            ]:
+                erro = (
+                    'Seu cadastro ainda não está liberado. '
+                    'É necessário estar cursando ou já ter cursado '
+                    'Redes de Computadores.'
+                )
+
+            elif User.objects.filter(username=matricula).exists():
+                erro = 'Já existe uma conta cadastrada com essa matrícula.'
+
+            # PRIMEIRA ETAPA: geração do código.
+            elif not etapa_confirmacao:
+                codigo_gerado = f'{secrets.randbelow(1000000):06d}'
+
+                # Invalida códigos anteriores ainda não utilizados.
+                CodigoVerificacao.objects.filter(
+                    matricula=matricula,
+                    email=email,
+                    usado=False
+                ).update(usado=True)
+
+                verificacao = CodigoVerificacao.objects.create(
+                    matricula=matricula,
+                    email=email,
+                    codigo_hash=make_password(codigo_gerado),
+                    expira_em=timezone.now() + timedelta(minutes=10)
+                )
+
+                try:
+                    send_mail(
+                        subject='Código de verificação - KitRedes',
+                        message=(
+                            f'Olá, {nome}!\n\n'
+                            f'Seu código de verificação é: {codigo_gerado}\n\n'
+                            'Esse código é válido por 10 minutos.'
+                        ),
+                        from_email=None,
+                        recipient_list=[email],
+                        fail_silently=False,
+                    )
+
+                    verificacao_pendente = True
+                    sucesso = (
+                        'Código gerado! Confira o terminal do Django '
+                        'para visualizar o código de verificação.'
+                    )
+
+                except Exception:
+                    verificacao.delete()
+                    erro = (
+                        'Não foi possível gerar o envio do código. '
+                        'Tente novamente.'
+                    )
+
+            # SEGUNDA ETAPA: confirmação do código.
+            else:
+                if not codigo:
+                    erro = 'Informe o código de verificação.'
+
+                else:
+                    verificacao = CodigoVerificacao.objects.filter(
+                        matricula=matricula,
+                        email=email,
+                        usado=False
+                    ).order_by('-criado_em').first()
+
+                    if not verificacao:
+                        erro = (
+                            'Nenhum código válido foi encontrado. '
+                            'Solicite um novo código.'
+                        )
+                        verificacao_pendente = False
+
+                    elif verificacao.expira_em < timezone.now():
+                        verificacao.usado = True
+                        verificacao.save(update_fields=['usado'])
+
+                        erro = 'O código expirou. Solicite um novo código.'
+                        verificacao_pendente = False
+
+                    elif not check_password(
+                        codigo,
+                        verificacao.codigo_hash
+                    ):
+                        erro = 'Código de verificação incorreto.'
+                        verificacao_pendente = True
+
+                    else:
+                        try:
+                            with transaction.atomic():
+                                # Confere novamente antes de criar a conta.
+                                if User.objects.filter(
+                                    username=matricula
+                                ).exists():
+                                    raise ValueError(
+                                        'Já existe uma conta cadastrada '
+                                        'com essa matrícula.'
+                                    )
+
+                                usuario = User.objects.create_user(
+                                    username=matricula,
+                                    email=email,
+                                    password=senha,
+                                    first_name=nome
+                                )
+
+                                Perfil.objects.create(
+                                    usuario=usuario,
+                                    matricula=matricula,
+                                    tipo_usuario=AutorizacaoAcesso.ALUNO,
+                                    semestre=int(semestre)
+                                )
+
+                                verificacao.usado = True
+                                verificacao.save(update_fields=['usado'])
+
+                            auth_login(request, usuario)
+                            return redirect('inicio')
+
+                        except (IntegrityError, ValueError):
+                            erro = (
+                                'Não foi possível concluir o cadastro. '
+                                'Verifique se essa matrícula já possui uma conta.'
+                            )
+                            verificacao_pendente = True
+
+    return render(
+        request,
+        'equipamentos/cadastro_aluno.html',
+        {
+            'erro': erro,
+            'sucesso': sucesso,
+            'verificacao_pendente': verificacao_pendente,
+            'dados': dados,
+        }
+    )
+
 
 def cadastro_professor(request):
     return render(request, 'equipamentos/cadastro_professor.html')

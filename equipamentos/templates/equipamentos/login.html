@@ -7,6 +7,12 @@
 
 <section class="login-container">
 
+    {% if erro %}
+    <div class="alert alert-danger" role="alert">
+        {{ erro }}
+    </div>
+{% endif %}
+
     <div class="login-cabecalho">
         <h1>Acesse o KitRedes</h1>
         <p>Entre na plataforma e aproveite os recursos de aprendizagem prática.</p>

@@ -162,6 +162,9 @@ class AutorizacaoAcesso(models.Model):
 
     def __str__(self):
         return f'{self.matricula} - {self.get_tipo_usuario_display()}'
+    
+    def __str__(self):
+        return f'{self.atividade.titulo} - {self.titulo}'
 
 
 class Perfil(models.Model):
@@ -231,8 +234,5 @@ class SolicitacaoProfessor(models.Model):
 
     criado_em = models.DateTimeField(auto_now_add=True)
 
-    def __str__(self):
-        return f'{self.nome} - {self.get_status_display()}'
-
-    def __str__(self):
-        return f'{self.atividade.titulo} - {self.titulo}'
+def __str__(self):
+    return f'{self.nome} - {self.get_status_display()}'

@@ -22,86 +22,126 @@
 
     <div class="cadastro-cartao cadastro-aluno">
 
+        {% if erro %}
+            <div class="alert alert-danger" role="alert">
+                {{ erro }}
+            </div>
+        {% endif %}
+
+        {% if sucesso %}
+            <div class="alert alert-success" role="alert">
+                {{ sucesso }}
+            </div>
+        {% endif %}
+
         <form method="post" class="form-cadastro">
             {% csrf_token %}
 
-           
-<div class="row g-3">
+            <div class="row g-3">
 
-    <div class="col-md-6">
-        <label for="matricula">Matrícula</label>
-        <input
-            type="text"
-            id="matricula"
-            name="matricula"
-            placeholder="Digite sua matrícula"
-            required
-        >
-    </div>
+                <div class="col-md-6">
+                    <label for="matricula">Matrícula</label>
+                    <input
+                        type="text"
+                        id="matricula"
+                        name="matricula"
+                        placeholder="Digite sua matrícula"
+                        required
+                        value="{{ dados.matricula|default:'' }}"
+                    >
+                </div>
 
-    <div class="col-md-6">
-        <label for="nome">Nome completo</label>
-        <input
-            type="text"
-            id="nome"
-            name="nome"
-            placeholder="Digite seu nome completo"
-            required
-        >
-    </div>
+                <div class="col-md-6">
+                    <label for="nome">Nome completo</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Digite seu nome completo"
+                        required
+                        value="{{ dados.nome|default:'' }}"
+                    >
+                </div>
 
-    <div class="col-12">
-        <label for="email">E-mail institucional</label>
-        <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Digite seu e-mail"
-            required
-        >
-    </div>
+                <div class="col-12">
+                    <label for="email">E-mail institucional</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Digite seu e-mail"
+                        required
+                        value="{{ dados.email|default:'' }}"
+                    >
+                </div>
 
-    <div class="col-12">
-        <label for="semestre">Semestre atual</label>
-        <select id="semestre" name="semestre" required>
-            <option value="">Selecione seu semestre</option>
-            <option value="1">1º semestre</option>
-            <option value="2">2º semestre</option>
-            <option value="3">3º semestre</option>
-            <option value="4">4º semestre</option>
-            <option value="5">5º semestre</option>
-        </select>
-    </div>
+                <div class="col-12">
+                    <label for="semestre">Semestre atual</label>
+                    <select id="semestre" name="semestre" required>
+                        <option value="">Selecione seu semestre</option>
+                        <option value="1" {% if dados.semestre == '1' %}selected{% endif %}>1º semestre</option>
+                        <option value="2" {% if dados.semestre == '2' %}selected{% endif %}>2º semestre</option>
+                        <option value="3" {% if dados.semestre == '3' %}selected{% endif %}>3º semestre</option>
+                        <option value="4" {% if dados.semestre == '4' %}selected{% endif %}>4º semestre</option>
+                        <option value="5" {% if dados.semestre == '5' %}selected{% endif %}>5º semestre</option>
+                    </select>
+                </div>
 
-    <div class="col-md-6">
-        <label for="senha">Senha</label>
-        <input
-            type="password"
-            id="senha"
-            name="senha"
-            placeholder="Crie uma senha"
-            required
-        >
-    </div>
+                <div class="col-md-6">
+                    <label for="senha">Senha</label>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        placeholder="Crie uma senha"
+                        required
+                    >
+                </div>
 
-    <div class="col-md-6">
-        <label for="confirmar_senha">Confirmar senha</label>
-        <input
-            type="password"
-            id="confirmar_senha"
-            name="confirmar_senha"
-            placeholder="Repita sua senha"
-            required
-        >
-    </div>
+                <div class="col-md-6">
+                    <label for="confirmar_senha">Confirmar senha</label>
+                    <input
+                        type="password"
+                        id="confirmar_senha"
+                        name="confirmar_senha"
+                        placeholder="Repita sua senha"
+                        required
+                    >
+                </div>
 
-</div>
+                {% if verificacao_pendente %}
+                <input type="hidden" name="codigo_enviado" value="1">
+                
+                    <div class="col-12 mt-3">
+                        <label for="codigo_verificacao">Código de verificação</label>
+                        <input
+                            type="text"
+                            id="codigo_verificacao"
+                            name="codigo_verificacao"
+                            class="form-control"
+                            placeholder="Digite o código recebido"
+                            maxlength="6"
+                            inputmode="numeric"
+                            pattern="[0-9]{6}"
+                            required
+                        >
+                        <small class="text-muted">
+                            Informe o código de seis dígitos exibido no terminal do Django.
+                        </small>
+                    </div>
+                {% endif %}
 
-<button type="submit" class="btn btn-azul w-100 mt-4">
-    <i class="bi bi-person-plus me-2"></i>
-    Criar minha conta
-</button>
+            </div>
 
+            <button type="submit" class="btn btn-azul w-100 mt-4">
+                {% if verificacao_pendente %}
+                    <i class="bi bi-shield-check me-2"></i>
+                    Verificar código e criar conta
+                {% else %}
+                    <i class="bi bi-person-plus me-2"></i>
+                    Enviar código de verificação
+                {% endif %}
+            </button>
 
         </form>
 
