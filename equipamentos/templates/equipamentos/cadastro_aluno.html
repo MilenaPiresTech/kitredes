@@ -1,0 +1,117 @@
+
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}Cadastro de Aluno | KitRedes{% endblock %}
+
+{% block content %}
+
+<section class="cadastro-container">
+
+    <div class="cadastro-cabecalho">
+        <div class="cadastro-icone cadastro-icone-aluno">
+            <i class="bi bi-mortarboard"></i>
+        </div>
+
+        <h1>Cadastro de Aluno</h1>
+
+        <p>
+            Crie sua conta para acessar os kits educacionais
+            e realizar as atividades práticas.
+        </p>
+    </div>
+
+    <div class="cadastro-cartao cadastro-aluno">
+
+        <form method="post" class="form-cadastro">
+            {% csrf_token %}
+
+           
+<div class="row g-3">
+
+    <div class="col-md-6">
+        <label for="matricula">Matrícula</label>
+        <input
+            type="text"
+            id="matricula"
+            name="matricula"
+            placeholder="Digite sua matrícula"
+            required
+        >
+    </div>
+
+    <div class="col-md-6">
+        <label for="nome">Nome completo</label>
+        <input
+            type="text"
+            id="nome"
+            name="nome"
+            placeholder="Digite seu nome completo"
+            required
+        >
+    </div>
+
+    <div class="col-12">
+        <label for="email">E-mail institucional</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Digite seu e-mail"
+            required
+        >
+    </div>
+
+    <div class="col-12">
+        <label for="semestre">Semestre atual</label>
+        <select id="semestre" name="semestre" required>
+            <option value="">Selecione seu semestre</option>
+            <option value="1">1º semestre</option>
+            <option value="2">2º semestre</option>
+            <option value="3">3º semestre</option>
+            <option value="4">4º semestre</option>
+            <option value="5">5º semestre</option>
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label for="senha">Senha</label>
+        <input
+            type="password"
+            id="senha"
+            name="senha"
+            placeholder="Crie uma senha"
+            required
+        >
+    </div>
+
+    <div class="col-md-6">
+        <label for="confirmar_senha">Confirmar senha</label>
+        <input
+            type="password"
+            id="confirmar_senha"
+            name="confirmar_senha"
+            placeholder="Repita sua senha"
+            required
+        >
+    </div>
+
+</div>
+
+<button type="submit" class="btn btn-azul w-100 mt-4">
+    <i class="bi bi-person-plus me-2"></i>
+    Criar minha conta
+</button>
+
+
+        </form>
+
+        <div class="cadastro-voltar">
+            Já possui uma conta?
+            <a href="{% url 'login' %}">Entrar na plataforma</a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

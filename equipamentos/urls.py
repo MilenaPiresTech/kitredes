@@ -18,6 +18,20 @@ urlpatterns = [
     views.login,
     name='login'
 ),
+
+#Cadastro aluno
+path(
+    'cadastro/aluno/',
+    views.cadastro_aluno,
+    name='cadastro_aluno'
+),
+
+#Cadastro professor 
+path(
+    'cadastro/professor/',
+    views.cadastro_professor,
+    name='cadastro_professor'
+),
     # =========================
     # CRUD DE CATEGORIA
     # =========================

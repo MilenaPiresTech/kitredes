@@ -25,8 +25,8 @@ class CategoriaForm(forms.ModelForm):
                 }
             ),
         }
-
-       def clean_nome(self):   # ================================ gustavo mecheu
+       
+    def clean_nome(self):
         nome = self.cleaned_data['nome']
 
         if len(nome.strip()) < 3:
@@ -39,7 +39,7 @@ class CategoriaForm(forms.ModelForm):
                 'Já existe uma categoria com esse nome.'
             )
 
-        return nome #======================== adcionei trecho aqui
+        return nome
 
 
 class EquipamentoForm(forms.ModelForm):
@@ -142,20 +142,20 @@ class KitForm(forms.ModelForm):
             ),
         }
 
-        def clean_nome(self):    #========================== gustavo mecheu
-          nome = self.cleaned_data['nome']
+    def clean_nome(self):
+        nome = self.cleaned_data['nome']
 
-          if len(nome.strip()) < 3:
+        if len(nome.strip()) < 3:
             raise forms.ValidationError(
                 'O nome deve possuir pelo menos 3 caracteres.'
             )
 
-          if Kit.objects.exclude(pk=self.instance.pk).filter(nome__iexact=nome.strip()).exists():
+        if Kit.objects.exclude(pk=self.instance.pk).filter(nome__iexact=nome.strip()).exists():
             raise forms.ValidationError(
                 'Já existe um kit com esse nome.'
             )
 
-          return nome   #troquei esse trecho gustavo
+        return nome
 
 #  ======================================  gustavo: mechi a aqui tbm e add mais um bloco pra evitar um possivel erro de integridade
 class ItemKitForm(forms.ModelForm):

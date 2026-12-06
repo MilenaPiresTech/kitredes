@@ -24,6 +24,11 @@ def dashboard(request):
 def login(request):
     return render(request, 'equipamentos/login.html')
 
+def cadastro_aluno(request):
+    return render(request, 'equipamentos/cadastro_aluno.html')
+
+def cadastro_professor(request):
+    return render(request, 'equipamentos/cadastro_professor.html')
 
 # CRUD DE CATEGORIA
 

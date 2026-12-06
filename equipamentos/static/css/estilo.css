@@ -871,3 +871,110 @@ body {
 .form-login button {
     padding: 12px;
 }
+
+
+/* =========================
+   CADASTRO DE USUÁRIO
+========================= */
+
+.cadastro-container {
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 20px 0 40px;
+}
+
+.cadastro-cabecalho {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.cadastro-cabecalho h1 {
+    color: var(--texto);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.cadastro-cabecalho p {
+    color: var(--texto-secundario);
+    max-width: 550px;
+    margin: 0 auto;
+}
+
+.cadastro-icone {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    font-size: 32px;
+}
+
+.cadastro-icone-aluno {
+    background-color: var(--azul-claro);
+    color: var(--azul);
+}
+
+.cadastro-cartao {
+    background-color: #fff;
+    border: 1px solid #e2e9e4;
+    border-top: 5px solid var(--azul);
+    border-radius: 14px;
+    padding: 35px;
+    box-shadow: 0 5px 18px rgba(30, 70, 45, 0.05);
+}
+
+.form-cadastro label {
+    display: block;
+    color: var(--texto);
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.form-cadastro input,
+.form-cadastro select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d7e1da;
+    border-radius: 8px;
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-cadastro input:focus,
+.form-cadastro select:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(36, 118, 199, 0.12);
+}
+
+.form-cadastro button {
+    padding: 13px;
+    font-weight: 600;
+}
+
+.cadastro-voltar {
+    text-align: center;
+    margin-top: 25px;
+    color: var(--texto-secundario);
+    font-size: 14px;
+}
+
+.cadastro-voltar a {
+    color: var(--azul);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cadastro-voltar a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+    .cadastro-cartao {
+        padding: 22px;
+    }
+}
+
