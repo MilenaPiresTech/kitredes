@@ -15,6 +15,8 @@ from django.contrib.auth.decorators import user_passes_test
 from django.db import transaction, IntegrityError
 from django.views.decorators.http import require_POST
 
+MAX_TENTATIVAS_CODIGO = 5
+
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import (
@@ -241,8 +243,20 @@ def cadastro_aluno(request):
                         codigo,
                         verificacao.codigo_hash
                     ):
-                        erro = 'Código de verificação incorreto.'
-                        verificacao_pendente = True
+                        verificacao.tentativas += 1
+
+                        if verificacao.tentativas >= MAX_TENTATIVAS_CODIGO:
+                            verificacao.usado = True
+                            erro = (
+                                'Muitas tentativas incorretas. '
+                                'Solicite um novo código.'
+                            )
+                            verificacao_pendente = False
+                        else:
+                            erro = 'Código de verificação incorreto.'
+                            verificacao_pendente = True
+
+                        verificacao.save(update_fields=['tentativas', 'usado'])
 
                     else:
                         try:
