@@ -1,51 +1,253 @@
+
 {% extends 'equipamentos/base.html' %}
 
-{% block title %}
-{{ titulo }}
-{% endblock %}
+{% block title %}{{ titulo }} | KitRedes{% endblock %}
 
 {% block content %}
 
-<div class="row justify-content-center">
+<div class="container py-4">
 
-    <div class="col-md-8">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
 
-        <div class="card shadow-sm">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
 
-            <div class="card-body">
+                    <h1 class="mb-2">{{ titulo }}</h1>
+                    <p class="text-muted mb-4">
+                        Informe os dados do kit e selecione os equipamentos
+                        que farão parte dele.
+                    </p>
 
-                <h1 class="mb-4">
-                    {{ titulo }}
-                </h1>
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
 
-                <form method="POST" enctype="multipart/form-data">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
 
-                    {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.nome.id_for_label }}"
+                                   class="form-label">
+                                Nome do kit
+                            </label>
+                            {{ form.nome }}
+                            {% for erro in form.nome.errors %}
+                                <div class="text-danger small">{{ erro }}</div>
+                            {% endfor %}
+                        </div>
 
-                    {{ form.as_p }}
+                        <div class="mb-3">
+                            <label for="{{ form.descricao.id_for_label }}"
+                                   class="form-label">
+                                Descrição
+                            </label>
+                            {{ form.descricao }}
+                            {% for erro in form.descricao.errors %}
+                                <div class="text-danger small">{{ erro }}</div>
+                            {% endfor %}
+                        </div>
 
-                    <div class="mt-4">
+                        <div class="mb-4">
+                            <label for="{{ form.imagem.id_for_label }}"
+                                   class="form-label">
+                                Imagem do kit
+                            </label>
+                            {{ form.imagem }}
+                            {% for erro in form.imagem.errors %}
+                                <div class="text-danger small">{{ erro }}</div>
+                            {% endfor %}
+                        </div>
 
-                        <button type="submit"
-                                class="btn btn-primary">
-                            Salvar
-                        </button>
+                        <hr class="my-4">
 
-                        <a href="{% url 'lista_kits' %}"
-                           class="btn btn-secondary">
-                            Cancelar
-                        </a>
+                        <div class="mb-3">
+                            <h4>Composição do kit</h4>
+                            <p class="text-muted">
+                                Selecione os equipamentos e informe
+                                quantas unidades de cada um serão incluídas.
+                            </p>
+                        </div>
 
-                    </div>
+                        {% if categorias_com_equipamentos %}
 
-                </form>
+                            {% for grupo in categorias_com_equipamentos %}
 
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <strong>{{ grupo.categoria.nome }}</strong>
+                                    </div>
+
+                                    <div class="card-body">
+
+                                        {% if grupo.equipamentos %}
+
+                                            {% for item in grupo.equipamentos %}
+
+                                                <div class="border-bottom py-3">
+
+                                                    <div class="row align-items-center">
+
+                                                        <div class="col-md-7">
+                                                            <div class="form-check">
+                                                                <input
+                                                                    class="form-check-input equipamento-checkbox"
+                                                                    type="checkbox"
+                                                                    name="equipamentos"
+                                                                    value="{{ item.equipamento.id }}"
+                                                                    id="equipamento-{{ item.equipamento.id }}"
+                                                                    data-quantidade="quantidade-container-{{ item.equipamento.id }}"
+                                                                    {% if item.selecionado %}checked{% endif %}
+                                                                >
+
+                                                                <label
+                                                                    class="form-check-label"
+                                                                    for="equipamento-{{ item.equipamento.id }}"
+                                                                >
+                                                                    <strong>
+                                                                        {{ item.equipamento.nome }}
+                                                                    </strong>
+
+                                                                    <span class="text-muted small d-block">
+                                                                        Unidade:
+                                                                        {{ item.equipamento.get_unidade_medida_display }}
+                                                                    </span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-5 mt-2 mt-md-0">
+                                                            <div
+                                                                class="quantidade-container"
+                                                                id="quantidade-container-{{ item.equipamento.id }}"
+                                                                {% if not item.selecionado %}style="display: none;"{% endif %}
+                                                            >
+
+                                                                <label class="form-label small mb-1">
+                                                                    Quantidade no kit
+                                                                </label>
+
+                                                                <div class="input-group input-group-sm">
+
+                                                                    <button
+                                                                        type="button"
+                                                                        class="btn btn-outline-secondary diminuir-quantidade"
+                                                                        aria-label="Diminuir quantidade"
+                                                                    >−</button>
+
+                                                                    <input
+                                                                        type="number"
+                                                                        class="form-control text-center quantidade-input"
+                                                                        name="quantidade_{{ item.equipamento.id }}"
+                                                                        value="{{ item.quantidade }}"
+                                                                        min="1"
+                                                                        {% if not item.selecionado %}disabled{% endif %}
+                                                                    >
+
+                                                                    <button
+                                                                        type="button"
+                                                                        class="btn btn-outline-secondary aumentar-quantidade"
+                                                                        aria-label="Aumentar quantidade"
+                                                                    >+</button>
+
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                            {% endfor %}
+
+                                        {% else %}
+                                            <p class="text-muted mb-0">
+                                                Nenhum equipamento nesta categoria.
+                                            </p>
+                                        {% endif %}
+
+                                    </div>
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="alert alert-warning">
+                                Nenhuma categoria cadastrada.
+                                Cadastre uma categoria e seus equipamentos
+                                antes de montar o kit.
+                            </div>
+
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+
+                            <button type="submit" class="btn btn-primary">
+                                Salvar kit
+                            </button>
+
+                            <a href="{% url 'lista_kits' %}"
+                               class="btn btn-secondary">
+                                Cancelar
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
             </div>
 
         </div>
-
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.equipamento-checkbox').forEach(function (checkbox) {
+
+        function atualizarQuantidade() {
+            const container = document.getElementById(
+                checkbox.dataset.quantidade
+            );
+
+            const campo = container.querySelector('.quantidade-input');
+
+            container.style.display = checkbox.checked ? 'block' : 'none';
+            campo.disabled = !checkbox.checked;
+
+            if (checkbox.checked && (!campo.value || Number(campo.value) < 1)) {
+                campo.value = 1;
+            }
+        }
+
+        checkbox.addEventListener('change', atualizarQuantidade);
+        atualizarQuantidade();
+    });
+
+    document.querySelectorAll('.diminuir-quantidade').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            const campo = botao.parentElement.querySelector('.quantidade-input');
+            const valor = parseInt(campo.value) || 1;
+
+            campo.value = Math.max(1, valor - 1);
+        });
+    });
+
+    document.querySelectorAll('.aumentar-quantidade').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            const campo = botao.parentElement.querySelector('.quantidade-input');
+            const valor = parseInt(campo.value) || 1;
+
+            campo.value = valor + 1;
+        });
+    });
+
+});
+</script>
 
 {% endblock %}

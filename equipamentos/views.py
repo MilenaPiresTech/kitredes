@@ -787,34 +787,47 @@ def lista_kits(request):
 
 
 def novo_kit(request):
-
     if request.method == 'POST':
-        form = KitForm(
-            request.POST,
-            request.FILES
-        )
+        form = KitForm(request.POST, request.FILES)
 
         if form.is_valid():
-            form.save()
-            return redirect('lista_kits')
+            composicao = processar_composicao_kit(request, form)
+
+            if composicao is not None:
+                with transaction.atomic():
+                    kit = form.save()
+
+                    for equipamento, quantidade in composicao:
+                        ItemKit.objects.update_or_create(
+                            kit=kit,
+                            equipamento=equipamento,
+                            defaults={'quantidade': quantidade}
+                        )
+
+                messages.success(request, 'Kit cadastrado com sucesso!')
+                return redirect('detalhes_kit', id=kit.id)
 
     else:
         form = KitForm()
 
+    contexto = contexto_formulario_kit(
+        form,
+        'Adicionar kit',
+        request=request
+    )
+
     return render(
         request,
         'equipamentos/kits/formulario.html',
-        {
-            'form': form,
-            'titulo': 'Adicionar kit'
-        }
+        contexto
     )
 
-
 def detalhes_kit(request, id):
-
     kit = get_object_or_404(
-        Kit,
+        Kit.objects.prefetch_related(
+            'itens__equipamento',
+            'itens__equipamento__categoria'
+        ),
         id=id
     )
 
@@ -824,13 +837,8 @@ def detalhes_kit(request, id):
         {'kit': kit}
     )
 
-
 def editar_kit(request, id):
-
-    kit = get_object_or_404(
-        Kit,
-        id=id
-    )
+    kit = get_object_or_404(Kit, id=id)
 
     if request.method == 'POST':
         form = KitForm(
@@ -840,24 +848,45 @@ def editar_kit(request, id):
         )
 
         if form.is_valid():
-            form.save()
-            return redirect(
-                'detalhes_kit',
-                id=kit.id
-            )
+            composicao = processar_composicao_kit(request, form)
+
+            if composicao is not None:
+                with transaction.atomic():
+                    kit = form.save()
+
+                    ids_selecionados = [
+                        equipamento.id
+                        for equipamento, quantidade in composicao
+                    ]
+
+                    kit.itens.exclude(
+                        equipamento_id__in=ids_selecionados
+                    ).delete()
+
+                    for equipamento, quantidade in composicao:
+                        ItemKit.objects.update_or_create(
+                            kit=kit,
+                            equipamento=equipamento,
+                            defaults={'quantidade': quantidade}
+                        )
+
+                messages.success(request, 'Kit atualizado com sucesso!')
+                return redirect('detalhes_kit', id=kit.id)
 
     else:
-        form = KitForm(
-            instance=kit
-        )
+        form = KitForm(instance=kit)
+
+    contexto = contexto_formulario_kit(
+        form,
+        'Editar kit',
+        kit=kit,
+        request=request
+    )
 
     return render(
         request,
         'equipamentos/kits/formulario.html',
-        {
-            'form': form,
-            'titulo': 'Editar kit'
-        }
+        contexto
     )
 
 
@@ -1189,3 +1218,111 @@ def excluir_etapa(request, id):
         'equipamentos/etapas/excluir.html',
         {'etapa': etapa}
     )
+
+
+def contexto_formulario_kit(form, titulo, kit=None, request=None):
+    composicao_atual = {}
+
+    if kit:
+        composicao_atual = {
+            item.equipamento_id: item.quantidade
+            for item in kit.itens.all()
+        }
+
+    selecionados = set()
+
+    if request and request.method == 'POST':
+        selecionados = set(request.POST.getlist('equipamentos'))
+    else:
+        selecionados = {str(id) for id in composicao_atual}
+
+    categorias = Categoria.objects.prefetch_related(
+        'equipamentos'
+    ).all()
+
+    categorias_com_equipamentos = []
+
+    for categoria in categorias:
+        equipamentos_categoria = []
+
+        for equipamento in categoria.equipamentos.all():
+            equipamento_id = str(equipamento.id)
+            selecionado = equipamento_id in selecionados
+
+            if request and request.method == 'POST':
+                quantidade = request.POST.get(
+                    f'quantidade_{equipamento.id}',
+                    '1'
+                )
+            else:
+                quantidade = composicao_atual.get(
+                    equipamento.id,
+                    1
+                )
+
+            equipamentos_categoria.append({
+                'equipamento': equipamento,
+                'selecionado': selecionado,
+                'quantidade': quantidade,
+            })
+
+        categorias_com_equipamentos.append({
+            'categoria': categoria,
+            'equipamentos': equipamentos_categoria,
+        })
+
+    return {
+        'form': form,
+        'titulo': titulo,
+        'categorias_com_equipamentos': categorias_com_equipamentos,
+    }
+
+
+def processar_composicao_kit(request, form):
+    ids_recebidos = request.POST.getlist('equipamentos')
+
+    try:
+        ids = [int(valor) for valor in ids_recebidos]
+    except (TypeError, ValueError):
+        form.add_error(None, 'Seleção de equipamentos inválida.')
+        return None
+
+    if len(ids) != len(set(ids)):
+        form.add_error(None, 'Há equipamentos repetidos na seleção.')
+        return None
+
+    equipamentos = list(
+        Equipamento.objects.filter(id__in=ids)
+    )
+
+    if len(equipamentos) != len(ids):
+        form.add_error(None, 'Um dos equipamentos selecionados não existe.')
+        return None
+
+    composicao = []
+
+    for equipamento in equipamentos:
+        valor = request.POST.get(
+            f'quantidade_{equipamento.id}',
+            '1'
+        )
+
+        try:
+            quantidade = int(valor)
+        except (TypeError, ValueError):
+            form.add_error(
+                None,
+                f'Informe uma quantidade válida para {equipamento.nome}.'
+            )
+            return None
+
+        if quantidade < 1:
+            form.add_error(
+                None,
+                f'A quantidade de {equipamento.nome} deve ser maior que zero.'
+            )
+            return None
+
+        composicao.append((equipamento, quantidade))
+
+    return composicao
