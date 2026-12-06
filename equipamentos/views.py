@@ -8,6 +8,10 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.shortcuts import render, redirect
 from django.utils import timezone
+from django.contrib import messages
+from django.contrib.auth.decorators import user_passes_test
+from django.db import transaction, IntegrityError
+from django.views.decorators.http import require_POST
 
 from django.shortcuts import render, redirect, get_object_or_404
 
@@ -67,6 +71,10 @@ def login(request):
                 perfil = usuario.perfil
             except Perfil.DoesNotExist:
                 perfil = None
+            
+            if usuario.is_staff:
+                auth_login(request, usuario)
+                return redirect('solicitacoes_professores')
 
             if perfil and perfil.tipo_usuario == tipo_esperado:
                 auth_login(request, usuario)
@@ -278,7 +286,289 @@ def cadastro_aluno(request):
 
 
 def cadastro_professor(request):
-    return render(request, 'equipamentos/cadastro_professor.html')
+    erro = None
+    sucesso = None
+    dados = {}
+
+    if request.method == 'POST':
+        matricula = request.POST.get('matricula', '').strip()
+        nome = request.POST.get('nome', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        disciplina = request.POST.get('disciplina', '').strip()
+
+        dados = {
+            'matricula': matricula,
+            'nome': nome,
+            'email': email,
+            'disciplina': disciplina,
+        }
+
+        if not all([matricula, nome, email, disciplina]):
+            erro = 'Preencha todos os campos.'
+
+        elif User.objects.filter(username=matricula).exists():
+            erro = 'Já existe uma conta cadastrada com essa matrícula.'
+
+        elif (
+            User.objects.filter(email__iexact=email).exists()
+        ):
+            erro = 'Já existe uma conta cadastrada com esse e-mail.'
+
+        elif (
+            AutorizacaoAcesso.objects.filter(matricula=matricula).exists()
+            and not AutorizacaoAcesso.objects.filter(
+                matricula=matricula,
+                email__iexact=email,
+                tipo_usuario=AutorizacaoAcesso.PROFESSOR
+            ).exists()
+        ):
+            erro = 'Essa matrícula já está vinculada a outro cadastro.'
+
+        elif (
+            AutorizacaoAcesso.objects.filter(email__iexact=email).exists()
+            and not AutorizacaoAcesso.objects.filter(
+                matricula=matricula,
+                email__iexact=email,
+                tipo_usuario=AutorizacaoAcesso.PROFESSOR
+            ).exists()
+        ):
+            erro = 'Esse e-mail já está vinculado a outro cadastro.'
+
+        else:
+            solicitacao_existente = SolicitacaoProfessor.objects.filter(
+                matricula=matricula,
+                email__iexact=email
+            ).order_by('-criado_em').first()
+
+            if (
+                solicitacao_existente
+                and solicitacao_existente.status == SolicitacaoProfessor.PENDENTE
+            ):
+                erro = 'Já existe uma solicitação aguardando análise.'
+
+            elif (
+                solicitacao_existente
+                and solicitacao_existente.status == SolicitacaoProfessor.APROVADA
+            ):
+                sucesso = (
+                    'Sua solicitação já foi aprovada! '
+                    'Agora você pode criar sua conta.'
+                )
+
+            else:
+                SolicitacaoProfessor.objects.create(
+                    matricula=matricula,
+                    nome=nome,
+                    email=email,
+                    disciplina=disciplina,
+                    status=SolicitacaoProfessor.PENDENTE
+                )
+
+                sucesso = (
+                    'Solicitação enviada com sucesso! '
+                    'Aguarde a aprovação do administrador para criar sua conta.'
+                )
+
+    return render(
+        request,
+        'equipamentos/cadastro_professor.html',
+        {
+            'erro': erro,
+            'sucesso': sucesso,
+            'dados': dados,
+        }
+    )
+
+def finalizar_cadastro_professor(request):
+    erro = None
+
+    if request.method == 'POST':
+        matricula = request.POST.get('matricula', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        senha = request.POST.get('senha', '')
+        confirmar_senha = request.POST.get('confirmar_senha', '')
+
+        solicitacao = SolicitacaoProfessor.objects.filter(
+            matricula=matricula,
+            email__iexact=email,
+            status=SolicitacaoProfessor.APROVADA
+        ).order_by('-criado_em').first()
+
+        autorizacao = AutorizacaoAcesso.objects.filter(
+            matricula=matricula,
+            email__iexact=email,
+            tipo_usuario=AutorizacaoAcesso.PROFESSOR,
+            autorizado=True
+        ).first()
+
+        if not all([matricula, email, senha, confirmar_senha]):
+            erro = 'Preencha todos os campos.'
+
+        elif not solicitacao or not autorizacao:
+            erro = (
+                'Não encontramos uma solicitação aprovada '
+                'com esses dados.'
+            )
+
+        elif senha != confirmar_senha:
+            erro = 'As senhas informadas não são iguais.'
+
+        elif len(senha) < 8:
+            erro = 'A senha deve possuir pelo menos 8 caracteres.'
+
+        elif User.objects.filter(username=matricula).exists():
+            erro = 'Já existe uma conta cadastrada com essa matrícula.'
+
+        elif User.objects.filter(email__iexact=email).exists():
+            erro = 'Já existe uma conta cadastrada com esse e-mail.'
+
+        else:
+            try:
+                with transaction.atomic():
+                    usuario = User.objects.create_user(
+                        username=matricula,
+                        email=email,
+                        password=senha,
+                        first_name=solicitacao.nome
+                    )
+
+                    Perfil.objects.create(
+                        usuario=usuario,
+                        matricula=matricula,
+                        tipo_usuario=AutorizacaoAcesso.PROFESSOR,
+                        disciplina=solicitacao.disciplina
+                    )
+
+                auth_login(request, usuario)
+
+                return redirect('inicio')
+
+            except IntegrityError:
+                erro = (
+                    'Não foi possível concluir o cadastro. '
+                    'Verifique se essa matrícula já possui uma conta.'
+                )
+
+    return render(
+        request,
+        'equipamentos/cadastro_professor_conta.html',
+        {'erro': erro}
+    )
+
+# =========================
+# GERENCIAMENTO DE PROFESSORES
+# =========================
+
+@user_passes_test(
+    lambda usuario: usuario.is_authenticated and usuario.is_staff,
+    login_url='login'
+)
+def solicitacoes_professores(request):
+
+    solicitacoes = SolicitacaoProfessor.objects.all().order_by(
+        '-criado_em'
+    )
+
+    return render(
+        request,
+        'equipamentos/solicitacoes_professores.html',
+        {'solicitacoes': solicitacoes}
+    )
+
+
+@require_POST
+@user_passes_test(
+    lambda usuario: usuario.is_authenticated and usuario.is_staff,
+    login_url='login'
+)
+def aprovar_solicitacao_professor(request, id):
+
+    solicitacao = get_object_or_404(
+        SolicitacaoProfessor,
+        id=id
+    )
+
+    if solicitacao.status != SolicitacaoProfessor.PENDENTE:
+        messages.warning(request, 'Essa solicitação já foi analisada.')
+        return redirect('solicitacoes_professores')
+
+    try:
+        with transaction.atomic():
+
+            por_matricula = AutorizacaoAcesso.objects.filter(
+                matricula=solicitacao.matricula
+            ).first()
+
+            por_email = AutorizacaoAcesso.objects.filter(
+                email__iexact=solicitacao.email
+            ).first()
+
+            if por_matricula and por_email and por_matricula.pk != por_email.pk:
+                raise ValueError('Matrícula e e-mail já pertencem a cadastros diferentes.')
+
+            autorizacao = por_matricula or por_email
+
+            if autorizacao:
+                if (
+                    autorizacao.matricula != solicitacao.matricula
+                    or autorizacao.email.lower() != solicitacao.email.lower()
+                    or autorizacao.tipo_usuario != AutorizacaoAcesso.PROFESSOR
+                ):
+                    raise ValueError(
+                        'A matrícula ou o e-mail já está vinculado a outro usuário.'
+                    )
+
+                autorizacao.autorizado = True
+                autorizacao.save(update_fields=['autorizado'])
+
+            else:
+                AutorizacaoAcesso.objects.create(
+                    matricula=solicitacao.matricula,
+                    email=solicitacao.email,
+                    tipo_usuario=AutorizacaoAcesso.PROFESSOR,
+                    situacao=AutorizacaoAcesso.NAO_CURSOU,
+                    autorizado=True
+                )
+
+            solicitacao.status = SolicitacaoProfessor.APROVADA
+            solicitacao.save(update_fields=['status'])
+
+        messages.success(
+            request,
+            f'A solicitação de {solicitacao.nome} foi aprovada.'
+        )
+
+    except (IntegrityError, ValueError) as erro:
+        messages.error(request, str(erro))
+
+    return redirect('solicitacoes_professores')
+
+
+@require_POST
+@user_passes_test(
+    lambda usuario: usuario.is_authenticated and usuario.is_staff,
+    login_url='login'
+)
+def recusar_solicitacao_professor(request, id):
+
+    solicitacao = get_object_or_404(
+        SolicitacaoProfessor,
+        id=id
+    )
+
+    if solicitacao.status != SolicitacaoProfessor.PENDENTE:
+        messages.warning(request, 'Essa solicitação já foi analisada.')
+
+    else:
+        solicitacao.status = SolicitacaoProfessor.RECUSADA
+        solicitacao.save(update_fields=['status'])
+
+        messages.success(
+            request,
+            f'A solicitação de {solicitacao.nome} foi recusada.'
+        )
+
+    return redirect('solicitacoes_professores')
 
 # CRUD DE CATEGORIA
 

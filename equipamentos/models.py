@@ -162,9 +162,6 @@ class AutorizacaoAcesso(models.Model):
 
     def __str__(self):
         return f'{self.matricula} - {self.get_tipo_usuario_display()}'
-    
-    def __str__(self):
-        return f'{self.atividade.titulo} - {self.titulo}'
 
 
 class Perfil(models.Model):

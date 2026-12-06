@@ -32,6 +32,33 @@ path(
     views.cadastro_professor,
     name='cadastro_professor'
 ),
+
+# Cadastro de professor após aprovação
+path(
+    'cadastro/professor/conta/',
+    views.finalizar_cadastro_professor,
+    name='finalizar_cadastro_professor'
+),
+
+# Gerenciamento administrativo de professores
+path(
+    'administracao/professores/solicitacoes/',
+    views.solicitacoes_professores,
+    name='solicitacoes_professores'
+),
+
+path(
+    'administracao/professores/<int:id>/aprovar/',
+    views.aprovar_solicitacao_professor,
+    name='aprovar_solicitacao_professor'
+),
+
+path(
+    'administracao/professores/<int:id>/recusar/',
+    views.recusar_solicitacao_professor,
+    name='recusar_solicitacao_professor'
+),
+
     # =========================
     # CRUD DE CATEGORIA
     # =========================

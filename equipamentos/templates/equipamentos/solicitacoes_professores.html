@@ -1,0 +1,118 @@
+
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}Solicitações de Professores | KitRedes{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h1>Solicitações de Professores</h1>
+        <p class="text-muted">
+            Analise os pedidos de acesso à plataforma KitRedes.
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if solicitacoes %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Professor</th>
+                        <th>Matrícula</th>
+                        <th>E-mail</th>
+                        <th>Disciplina</th>
+                        <th>Data</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for solicitacao in solicitacoes %}
+                        <tr>
+                            <td>{{ solicitacao.nome }}</td>
+                            <td>{{ solicitacao.matricula }}</td>
+                            <td>{{ solicitacao.email }}</td>
+                            <td>{{ solicitacao.disciplina }}</td>
+                            <td>{{ solicitacao.criado_em|date:"d/m/Y H:i" }}</td>
+
+                            <td>
+                                {% if solicitacao.status == 'pendente' %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pendente
+                                    </span>
+                                {% elif solicitacao.status == 'aprovada' %}
+                                    <span class="badge bg-success">
+                                        Aprovada
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        Recusada
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if solicitacao.status == 'pendente' %}
+
+                                    <div class="d-flex gap-2">
+
+                                        <form method="post"
+                                            action="{% url 'aprovar_solicitacao_professor' solicitacao.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                                Aprovar
+                                            </button>
+                                        </form>
+
+                                        <form method="post"
+                                            action="{% url 'recusar_solicitacao_professor' solicitacao.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                                Recusar
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                {% else %}
+                                    <span class="text-muted">
+                                        Analisada
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            Nenhuma solicitação foi encontrada.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
