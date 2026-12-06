@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 
 class Categoria(models.Model):
@@ -7,7 +8,6 @@ class Categoria(models.Model):
 
     def __str__(self):
         return self.nome
-
 
 class Equipamento(models.Model):
     UNIDADE = 'UN'
@@ -125,6 +125,114 @@ class Etapa(models.Model):
 
     class Meta:
         ordering = ['ordem']
+
+
+class AutorizacaoAcesso(models.Model):
+
+    ALUNO = 'aluno'
+    PROFESSOR = 'professor'
+
+    TIPOS_USUARIO = [
+        (ALUNO, 'Aluno'),
+        (PROFESSOR, 'Professor'),
+    ]
+
+    CURSANDO = 'cursando'
+    CONCLUIDA = 'concluida'
+    NAO_CURSOU = 'nao_cursou'
+
+    SITUACOES = [
+        (CURSANDO, 'Cursando Redes de Computadores'),
+        (CONCLUIDA, 'Já cursou Redes de Computadores'),
+        (NAO_CURSOU, 'Ainda não cursou'),
+    ]
+
+    matricula = models.CharField(max_length=30, unique=True)
+    email = models.EmailField(unique=True)
+    tipo_usuario = models.CharField(
+        max_length=15,
+        choices=TIPOS_USUARIO
+    )
+    situacao = models.CharField(
+        max_length=15,
+        choices=SITUACOES,
+        default=NAO_CURSOU
+    )
+    autorizado = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f'{self.matricula} - {self.get_tipo_usuario_display()}'
+
+
+class Perfil(models.Model):
+
+    usuario = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='perfil'
+    )
+
+    matricula = models.CharField(max_length=30, unique=True)
+
+    tipo_usuario = models.CharField(
+        max_length=15,
+        choices=AutorizacaoAcesso.TIPOS_USUARIO
+    )
+
+    semestre = models.PositiveIntegerField(
+        null=True,
+        blank=True
+    )
+
+    disciplina = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
+    def __str__(self):
+        return f'{self.usuario.username} - {self.tipo_usuario}'
+
+
+class CodigoVerificacao(models.Model):
+
+    matricula = models.CharField(max_length=30)
+    email = models.EmailField()
+    codigo_hash = models.CharField(max_length=128)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    expira_em = models.DateTimeField()
+    usado = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f'Código de {self.matricula}'
+
+
+class SolicitacaoProfessor(models.Model):
+
+    PENDENTE = 'pendente'
+    APROVADA = 'aprovada'
+    RECUSADA = 'recusada'
+
+    STATUS = [
+        (PENDENTE, 'Pendente'),
+        (APROVADA, 'Aprovada'),
+        (RECUSADA, 'Recusada'),
+    ]
+
+    matricula = models.CharField(max_length=30)
+    nome = models.CharField(max_length=150)
+    email = models.EmailField()
+    disciplina = models.CharField(max_length=150)
+
+    status = models.CharField(
+        max_length=15,
+        choices=STATUS,
+        default=PENDENTE
+    )
+
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.nome} - {self.get_status_display()}'
 
     def __str__(self):
         return f'{self.atividade.titulo} - {self.titulo}'

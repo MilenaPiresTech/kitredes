@@ -358,6 +358,3 @@ class EtapaForm(forms.ModelForm):
             )
 
         return ordem
-    #removi um bloco de codigo def clean titulo < 5 ; que estava duplicado, se sobrepondo ao padrao que e 3
-
-    #====================================================================

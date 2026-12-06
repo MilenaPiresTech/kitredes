@@ -1,47 +1,60 @@
+
 from django.contrib import admin
-from .models import Categoria, Equipamento, Kit, ItemKit, Atividade, Etapa
+from .models import (
+    Categoria,
+    Equipamento,
+    Kit,
+    ItemKit,
+    Atividade,
+    Etapa,
+    AutorizacaoAcesso,
+    Perfil,
+    CodigoVerificacao,
+    SolicitacaoProfessor,
+)
 
 
-@admin.register(Categoria)
-class CategoriaAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nome')
-    search_fields = ('nome',)
+admin.site.register(Categoria)
+admin.site.register(Equipamento)
+admin.site.register(Kit)
+admin.site.register(ItemKit)
+admin.site.register(Atividade)
+admin.site.register(Etapa)
 
 
-@admin.register(Equipamento)
-class EquipamentoAdmin(admin.ModelAdmin):
+@admin.register(AutorizacaoAcesso)
+class AutorizacaoAcessoAdmin(admin.ModelAdmin):
     list_display = (
-        'id',
-        'nome',
-        'categoria',
-        'quantidade',
-        'unidade_medida',
+        'matricula',
+        'email',
+        'tipo_usuario',
+        'situacao',
+        'autorizado',
     )
-    list_filter = ('categoria', 'unidade_medida')
-    search_fields = ('nome', 'descricao')
+    search_fields = ('matricula', 'email')
+    list_filter = ('tipo_usuario', 'situacao', 'autorizado')
 
 
-class ItemKitInline(admin.TabularInline):
-    model = ItemKit
-    extra = 1
+@admin.register(Perfil)
+class PerfilAdmin(admin.ModelAdmin):
+    list_display = ('usuario', 'matricula', 'tipo_usuario')
+    search_fields = ('matricula', 'usuario__username')
 
 
-@admin.register(Kit)
-class KitAdmin(admin.ModelAdmin):
-    list_display = ('id', 'nome', 'descricao')
-    search_fields = ('nome', 'descricao')
-    inlines = [ItemKitInline]
+@admin.register(CodigoVerificacao)
+class CodigoVerificacaoAdmin(admin.ModelAdmin):
+    list_display = ('matricula', 'email', 'expira_em', 'usado')
+    search_fields = ('matricula', 'email')
 
 
-@admin.register(Atividade)
-class AtividadeAdmin(admin.ModelAdmin):
-    list_display = ('id', 'titulo', 'kit', 'organizacao')
-    list_filter = ('kit',)
-    search_fields = ('titulo', 'objetivo', 'descricao')
-
-
-@admin.register(Etapa)
-class EtapaAdmin(admin.ModelAdmin):
-    list_display = ('id', 'titulo', 'atividade', 'ordem')
-    list_filter = ('atividade',)
-    search_fields = ('titulo', 'descricao')
+@admin.register(SolicitacaoProfessor)
+class SolicitacaoProfessorAdmin(admin.ModelAdmin):
+    list_display = (
+        'nome',
+        'matricula',
+        'email',
+        'disciplina',
+        'status',
+    )
+    list_filter = ('status',)
+    search_fields = ('nome', 'matricula', 'email')

@@ -1,0 +1,4 @@
+matricula;email;tipo_usuario;situacao
+GBI12345;aluno1@ifbaiano.edu.br;aluno;cursando
+GBI12346;aluno2@ifbaiano.edu.br;aluno;concluida
+GBI12347;professor@ifbaiano.edu.br;professor;nao_cursou
