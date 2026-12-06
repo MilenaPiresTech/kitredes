@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import AutorizacaoAcesso, Categoria, Kit, Perfil
+from .models import AutorizacaoAcesso, Categoria, Equipamento, Kit, Perfil
 from .views import MAX_TENTATIVAS_CODIGO
 
 
@@ -218,3 +218,37 @@ class PermissoesConteudoTest(TestCase):
         self.client.login(username='GBI12345', password='senhaforte123')
         self.client.post(reverse('excluir_kit', args=[self.kit.id]))
         self.assertTrue(Kit.objects.filter(id=self.kit.id).exists())
+
+
+class BuscaFiltroPaginacaoTest(TestCase):
+
+    def setUp(self):
+        self.cabos = Categoria.objects.create(nome='Cabos')
+        self.ferramentas = Categoria.objects.create(nome='Ferramentas')
+        Equipamento.objects.create(nome='Cabo CAT6 azul', categoria=self.cabos, quantidade=1)
+        Equipamento.objects.create(nome='Alicate de crimpagem', categoria=self.ferramentas, quantidade=1)
+        User.objects.create_user('GBI12345', password='senhaforte123')
+
+    def setUpLogin(self):
+        self.client.login(username='GBI12345', password='senhaforte123')
+
+    def test_busca_por_nome(self):
+        self.setUpLogin()
+        resposta = self.client.get(reverse('lista_equipamentos'), {'q': 'CAT6'})
+        self.assertContains(resposta, 'Cabo CAT6 azul')
+        self.assertNotContains(resposta, 'Alicate de crimpagem')
+
+    def test_filtro_por_categoria(self):
+        self.setUpLogin()
+        resposta = self.client.get(
+            reverse('lista_equipamentos'), {'categoria': self.ferramentas.id}
+        )
+        self.assertContains(resposta, 'Alicate de crimpagem')
+        self.assertNotContains(resposta, 'Cabo CAT6 azul')
+
+    def test_paginacao_mantem_busca(self):
+        self.setUpLogin()
+        for i in range(10):
+            Equipamento.objects.create(nome=f'Cabo extra {i}', categoria=self.cabos, quantidade=1)
+        resposta = self.client.get(reverse('lista_equipamentos'), {'q': 'Cabo'})
+        self.assertContains(resposta, 'page=2&q=Cabo')

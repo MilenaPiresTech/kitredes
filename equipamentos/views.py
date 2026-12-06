@@ -11,6 +11,8 @@ from django.db import transaction
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.contrib.auth.decorators import user_passes_test
 from django.db import transaction, IntegrityError
 from django.views.decorators.http import require_POST
@@ -47,6 +49,9 @@ def logout_view(request):
     auth_logout(request)
     messages.success(request, 'Você saiu da sua conta.')
     return redirect('login')
+
+
+ITENS_POR_PAGINA = 9
 
 
 def dashboard(request):
@@ -596,12 +601,22 @@ def recusar_solicitacao_professor(request, id):
 
 @login_required(login_url='login')
 def lista_categorias(request):
-    categorias = Categoria.objects.all()
+    categorias = Categoria.objects.order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        categorias = categorias.filter(
+            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    categorias_pagina = Paginator(categorias, ITENS_POR_PAGINA).get_page(
+        request.GET.get('page')
+    )
 
     return render(
         request,
         'equipamentos/categorias/lista.html',
-        {'categorias': categorias}
+        {'categorias': categorias_pagina, 'busca': busca}
     )
 
 
@@ -614,6 +629,8 @@ def nova_categoria(request):
         if form.is_valid():
             form.save()
             return redirect('lista_categorias')
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = CategoriaForm()
@@ -664,6 +681,8 @@ def editar_categoria(request, id):
                 id=categoria.id
             )
 
+        messages.error(request, 'Corrija os erros abaixo.')
+
     else:
         form = CategoriaForm(
             instance=categoria
@@ -701,12 +720,34 @@ def excluir_categoria(request, id):
 
 @login_required(login_url='login')
 def lista_equipamentos(request):
-    equipamentos = Equipamento.objects.all()
+    equipamentos = Equipamento.objects.select_related(
+        'categoria'
+    ).order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    categoria_id = request.GET.get('categoria', '').strip()
+
+    if busca:
+        equipamentos = equipamentos.filter(
+            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    if categoria_id:
+        equipamentos = equipamentos.filter(categoria_id=categoria_id)
+
+    equipamentos_pagina = Paginator(
+        equipamentos, ITENS_POR_PAGINA
+    ).get_page(request.GET.get('page'))
 
     return render(
         request,
         'equipamentos/lista.html',
-        {'equipamentos': equipamentos}
+        {
+            'equipamentos': equipamentos_pagina,
+            'categorias': Categoria.objects.all(),
+            'busca': busca,
+            'categoria_selecionada': categoria_id,
+        }
     )
 
 
@@ -722,6 +763,8 @@ def novo_equipamento(request):
         if form.is_valid():
             form.save()
             return redirect('lista_equipamentos')
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = EquipamentoForm()
@@ -773,6 +816,8 @@ def editar_equipamento(request, id):
                 id=equipamento.id
             )
 
+        messages.error(request, 'Corrija os erros abaixo.')
+
     else:
         form = EquipamentoForm(
             instance=equipamento
@@ -810,12 +855,22 @@ def excluir_equipamento(request, id):
 
 @login_required(login_url='login')
 def lista_kits(request):
-    kits = Kit.objects.all()
+    kits = Kit.objects.order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        kits = kits.filter(
+            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    kits_pagina = Paginator(kits, ITENS_POR_PAGINA).get_page(
+        request.GET.get('page')
+    )
 
     return render(
         request,
         'equipamentos/kits/lista.html',
-        {'kits': kits}
+        {'kits': kits_pagina, 'busca': busca}
     )
 
 
@@ -840,6 +895,8 @@ def novo_kit(request):
 
                 messages.success(request, 'Kit cadastrado com sucesso!')
                 return redirect('detalhes_kit', id=kit.id)
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = KitForm()
@@ -909,6 +966,8 @@ def editar_kit(request, id):
                 messages.success(request, 'Kit atualizado com sucesso!')
                 return redirect('detalhes_kit', id=kit.id)
 
+        messages.error(request, 'Corrija os erros abaixo.')
+
     else:
         form = KitForm(instance=kit)
 
@@ -968,6 +1027,8 @@ def adicionar_item_kit(request, kit_id):
                 id=kit.id
             )
 
+        messages.error(request, 'Corrija os erros abaixo.')
+
     else:
         form = ItemKitForm()
 
@@ -1003,6 +1064,8 @@ def editar_item_kit(request, id):
                 'detalhes_kit',
                 id=item.kit.id
             )
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = ItemKitForm(
@@ -1050,14 +1113,34 @@ def excluir_item_kit(request, id):
 
 @login_required(login_url='login')
 def lista_atividades(request):
-    atividades = Atividade.objects.select_related(
-        'kit'
-    ).all()
+    atividades = Atividade.objects.select_related('kit').order_by('titulo')
+
+    busca = request.GET.get('q', '').strip()
+    kit_id = request.GET.get('kit', '').strip()
+
+    if busca:
+        atividades = atividades.filter(
+            Q(titulo__icontains=busca) |
+            Q(objetivo__icontains=busca) |
+            Q(descricao__icontains=busca)
+        )
+
+    if kit_id:
+        atividades = atividades.filter(kit_id=kit_id)
+
+    atividades_pagina = Paginator(
+        atividades, ITENS_POR_PAGINA
+    ).get_page(request.GET.get('page'))
 
     return render(
         request,
         'equipamentos/atividades/lista.html',
-        {'atividades': atividades}
+        {
+            'atividades': atividades_pagina,
+            'kits': Kit.objects.all(),
+            'busca': busca,
+            'kit_selecionado': kit_id,
+        }
     )
 
 
@@ -1075,6 +1158,8 @@ def nova_atividade(request):
             )
 
             return redirect('detalhes_atividade', id=atividade.id)
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = AtividadeForm()
@@ -1129,6 +1214,8 @@ def editar_atividade(request, id):
                 id=atividade.id
             )
 
+        messages.error(request, 'Corrija os erros abaixo.')
+
     else:
         form = AtividadeForm(
             instance=atividade
@@ -1171,12 +1258,22 @@ def excluir_atividade(request, id):
 
 @login_required(login_url='login')
 def lista_etapas(request):
-    etapas = Etapa.objects.all()
+    etapas = Etapa.objects.select_related('atividade').all()
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        etapas = etapas.filter(
+            Q(titulo__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    etapas_pagina = Paginator(etapas, ITENS_POR_PAGINA).get_page(
+        request.GET.get('page')
+    )
 
     return render(
         request,
         'equipamentos/etapas/lista.html',
-        {'etapas': etapas}
+        {'etapas': etapas_pagina, 'busca': busca}
     )
 
 
@@ -1189,6 +1286,8 @@ def nova_etapa(request):
         if form.is_valid():
             form.save()
             return redirect('lista_etapas')
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = EtapaForm()
@@ -1240,6 +1339,8 @@ def editar_etapa(request, id):
                 'detalhes_etapa',
                 id=etapa.id
             )
+
+        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = EtapaForm(
