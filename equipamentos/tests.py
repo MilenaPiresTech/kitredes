@@ -1,3 +1,122 @@
-from django.test import TestCase
+import re
+from unittest import mock
 
-# Create your tests here.
+from django.contrib.auth.models import User
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import AutorizacaoAcesso, Categoria, Perfil
+
+
+class PermissoesCRUDTest(TestCase):
+
+    def setUp(self):
+        self.categoria = Categoria.objects.create(nome='Cabos e Conectores')
+
+        professor = User.objects.create_user('PROF1', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=professor, matricula='PROF1', tipo_usuario='professor'
+        )
+
+        aluno = User.objects.create_user('GBI12345', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=aluno, matricula='GBI12345', tipo_usuario='aluno', semestre=3
+        )
+
+    def test_visitante_nao_acessa_lista_e_e_redirecionado_ao_login(self):
+        resposta = self.client.get(reverse('lista_categorias'))
+        self.assertRedirects(
+            resposta,
+            f"{reverse('login')}?next={reverse('lista_categorias')}"
+        )
+
+    def test_visitante_nao_consegue_excluir_categoria(self):
+        self.client.post(reverse('excluir_categoria', args=[self.categoria.id]))
+        self.assertTrue(Categoria.objects.filter(id=self.categoria.id).exists())
+
+    def test_aluno_visualiza_lista(self):
+        self.client.login(username='GBI12345', password='senhaforte123')
+        resposta = self.client.get(reverse('lista_categorias'))
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_aluno_nao_consegue_cadastrar_nem_excluir(self):
+        self.client.login(username='GBI12345', password='senhaforte123')
+        resposta = self.client.get(reverse('nova_categoria'))
+        self.assertEqual(resposta.status_code, 302)
+
+        self.client.post(reverse('excluir_categoria', args=[self.categoria.id]))
+        self.assertTrue(Categoria.objects.filter(id=self.categoria.id).exists())
+
+    def test_professor_pode_excluir(self):
+        self.client.login(username='PROF1', password='senhaforte123')
+        self.client.post(reverse('excluir_categoria', args=[self.categoria.id]))
+        self.assertFalse(Categoria.objects.filter(id=self.categoria.id).exists())
+
+
+class CadastroAlunoTest(TestCase):
+
+    def setUp(self):
+        AutorizacaoAcesso.objects.create(
+            matricula='GBI12345',
+            email='aluno1@ifbaiano.edu.br',
+            tipo_usuario=AutorizacaoAcesso.ALUNO,
+            situacao=AutorizacaoAcesso.CURSANDO,
+        )
+        self.dados = {
+            'matricula': 'GBI12345',
+            'nome': 'Aluno Um',
+            'email': 'aluno1@ifbaiano.edu.br',
+            'semestre': '3',
+            'senha': 'senhaforte123',
+            'confirmar_senha': 'senhaforte123',
+        }
+
+    def _solicitar_codigo(self):
+        enviado = {}
+
+        def captura(subject, message, from_email, recipient_list, **kwargs):
+            enviado['mensagem'] = message
+            return 1
+
+        with mock.patch('equipamentos.views.send_mail', side_effect=captura):
+            self.client.post(reverse('cadastro_aluno'), self.dados)
+
+        return re.search(r'\d{6}', enviado['mensagem']).group(0)
+
+    def test_codigo_errado_nao_cria_conta(self):
+        self._solicitar_codigo()
+        self.client.post(
+            reverse('cadastro_aluno'),
+            {**self.dados, 'codigo_enviado': '1', 'codigo_verificacao': '000000'}
+        )
+        self.assertFalse(User.objects.filter(username='GBI12345').exists())
+
+    def test_codigo_certo_cria_conta_e_loga(self):
+        codigo = self._solicitar_codigo()
+        resposta = self.client.post(
+            reverse('cadastro_aluno'),
+            {**self.dados, 'codigo_enviado': '1', 'codigo_verificacao': codigo}
+        )
+        self.assertRedirects(resposta, reverse('inicio'))
+        self.assertTrue(User.objects.filter(username='GBI12345').exists())
+        self.assertIn('_auth_user_id', self.client.session)
+
+
+class LogoutTest(TestCase):
+
+    def setUp(self):
+        user = User.objects.create_user('GBI12345', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=user, matricula='GBI12345', tipo_usuario='aluno', semestre=3
+        )
+
+    def test_logout_por_post_encerra_sessao(self):
+        self.client.login(username='GBI12345', password='senhaforte123')
+        resposta = self.client.post(reverse('logout'))
+        self.assertRedirects(resposta, reverse('login'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_logout_por_get_nao_encerra_sessao(self):
+        self.client.login(username='GBI12345', password='senhaforte123')
+        self.client.get(reverse('logout'))
+        self.assertIn('_auth_user_id', self.client.session)
