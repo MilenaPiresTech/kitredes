@@ -12,6 +12,8 @@ urlpatterns = [
     name='inicio'
 ),
 
+path('logout/', views.logout_view, name='logout'),
+
 # Página de login
     path(
     'login/',

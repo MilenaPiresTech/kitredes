@@ -1,7 +1,9 @@
+from django.contrib.auth.decorators import login_required
+from equipamentos.permissoes import gerente_required
 import secrets
 from datetime import timedelta
 
-from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
@@ -36,6 +38,14 @@ from .forms import (
     AtividadeForm,
     EtapaForm,
 )
+
+@login_required(login_url='login')
+@require_POST
+def logout_view(request):
+    auth_logout(request)
+    messages.success(request, 'Você saiu da sua conta.')
+    return redirect('login')
+
 
 def dashboard(request):
     return render(request, 'equipamentos/dashboard.html')
@@ -570,6 +580,7 @@ def recusar_solicitacao_professor(request, id):
 
 # CRUD DE CATEGORIA
 
+@login_required(login_url='login')
 def lista_categorias(request):
     categorias = Categoria.objects.all()
 
@@ -580,6 +591,7 @@ def lista_categorias(request):
     )
 
 
+@gerente_required
 def nova_categoria(request):
 
     if request.method == 'POST':
@@ -602,6 +614,7 @@ def nova_categoria(request):
     )
 
 
+@login_required(login_url='login')
 def detalhes_categoria(request, id):
 
     categoria = get_object_or_404(
@@ -616,6 +629,7 @@ def detalhes_categoria(request, id):
     )
 
 
+@gerente_required
 def editar_categoria(request, id):
 
     categoria = get_object_or_404(
@@ -651,6 +665,7 @@ def editar_categoria(request, id):
     )
 
 
+@gerente_required
 def excluir_categoria(request, id):
 
     categoria = get_object_or_404(
@@ -670,6 +685,7 @@ def excluir_categoria(request, id):
 
 # CRUD DE EQUIPAMENTO
 
+@login_required(login_url='login')
 def lista_equipamentos(request):
     equipamentos = Equipamento.objects.all()
 
@@ -680,6 +696,7 @@ def lista_equipamentos(request):
     )
 
 
+@gerente_required
 def novo_equipamento(request):
 
     if request.method == 'POST':
@@ -705,6 +722,7 @@ def novo_equipamento(request):
     )
 
 
+@login_required(login_url='login')
 def detalhes_equipamento(request, id):
 
     equipamento = get_object_or_404(
@@ -719,6 +737,7 @@ def detalhes_equipamento(request, id):
     )
 
 
+@gerente_required
 def editar_equipamento(request, id):
 
     equipamento = get_object_or_404(
@@ -755,6 +774,7 @@ def editar_equipamento(request, id):
     )
 
 
+@gerente_required
 def excluir_equipamento(request, id):
 
     equipamento = get_object_or_404(
@@ -774,6 +794,7 @@ def excluir_equipamento(request, id):
 
 # CRUD DE KIT
 
+@login_required(login_url='login')
 def lista_kits(request):
     kits = Kit.objects.all()
 
@@ -784,6 +805,7 @@ def lista_kits(request):
     )
 
 
+@gerente_required
 def novo_kit(request):
     if request.method == 'POST':
         form = KitForm(request.POST, request.FILES)
@@ -820,6 +842,7 @@ def novo_kit(request):
         contexto
     )
 
+@login_required(login_url='login')
 def detalhes_kit(request, id):
     kit = get_object_or_404(
         Kit.objects.prefetch_related(
@@ -835,6 +858,7 @@ def detalhes_kit(request, id):
         {'kit': kit}
     )
 
+@gerente_required
 def editar_kit(request, id):
     kit = get_object_or_404(Kit, id=id)
 
@@ -888,6 +912,7 @@ def editar_kit(request, id):
     )
 
 
+@gerente_required
 def excluir_kit(request, id):
 
     kit = get_object_or_404(
@@ -907,6 +932,7 @@ def excluir_kit(request, id):
 
 # GERENCIAMENTO DE ITENS DO KIT
 
+@gerente_required
 def adicionar_item_kit(request, kit_id):
 
     kit = get_object_or_404(
@@ -942,6 +968,7 @@ def adicionar_item_kit(request, kit_id):
     )
 
 
+@gerente_required
 def editar_item_kit(request, id):
 
     item = get_object_or_404(
@@ -979,6 +1006,7 @@ def editar_item_kit(request, id):
     )
 
 
+@gerente_required
 def excluir_item_kit(request, id):
 
     item = get_object_or_404(
@@ -1006,6 +1034,7 @@ def excluir_item_kit(request, id):
 
 # CRUD DE ATIVIDADE
 
+@login_required(login_url='login')
 def lista_atividades(request):
     atividades = Atividade.objects.select_related(
         'kit'
@@ -1018,6 +1047,7 @@ def lista_atividades(request):
     )
 
 
+@gerente_required
 def nova_atividade(request):
     if request.method == 'POST':
         form = AtividadeForm(request.POST)
@@ -1045,6 +1075,7 @@ def nova_atividade(request):
     )
 
 
+@login_required(login_url='login')
 def detalhes_atividade(request, id):
     atividade = get_object_or_404(
         Atividade.objects.select_related('kit').prefetch_related('etapas'),
@@ -1058,6 +1089,7 @@ def detalhes_atividade(request, id):
     )
 
 
+@gerente_required
 def editar_atividade(request, id):
     atividade = get_object_or_404(
         Atividade,
@@ -1098,6 +1130,7 @@ def editar_atividade(request, id):
     )
 
 
+@gerente_required
 def excluir_atividade(request, id):
     atividade = get_object_or_404(
         Atividade,
@@ -1122,6 +1155,7 @@ def excluir_atividade(request, id):
 
 # CRUD DE ETAPA
 
+@login_required(login_url='login')
 def lista_etapas(request):
     etapas = Etapa.objects.all()
 
@@ -1132,6 +1166,7 @@ def lista_etapas(request):
     )
 
 
+@gerente_required
 def nova_etapa(request):
 
     if request.method == 'POST':
@@ -1154,6 +1189,7 @@ def nova_etapa(request):
     )
 
 
+@login_required(login_url='login')
 def detalhes_etapa(request, id):
 
     etapa = get_object_or_404(
@@ -1168,6 +1204,7 @@ def detalhes_etapa(request, id):
     )
 
 
+@gerente_required
 def editar_etapa(request, id):
 
     etapa = get_object_or_404(
@@ -1205,6 +1242,7 @@ def editar_etapa(request, id):
     )
 
 
+@gerente_required
 def excluir_etapa(request, id):
 
     etapa = get_object_or_404(
