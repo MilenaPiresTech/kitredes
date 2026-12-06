@@ -125,6 +125,12 @@ class Etapa(models.Model):
 
     class Meta:
         ordering = ['ordem']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['atividade', 'ordem'],
+                name='unique_ordem_por_atividade'
+            )
+        ]
 
 
 class AutorizacaoAcesso(models.Model):

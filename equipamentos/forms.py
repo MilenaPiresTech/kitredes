@@ -327,3 +327,22 @@ class EtapaForm(forms.ModelForm):
             )
 
         return ordem
+
+    def clean(self):
+        cleaned_data = super().clean()
+        atividade = cleaned_data.get('atividade')
+        ordem = cleaned_data.get('ordem')
+
+        if atividade and ordem:
+            ja_existe = Etapa.objects.filter(
+                atividade=atividade,
+                ordem=ordem
+            ).exclude(pk=self.instance.pk).exists()
+
+            if ja_existe:
+                self.add_error(
+                    'ordem',
+                    'Já existe uma etapa com essa ordem nesta atividade.'
+                )
+
+        return cleaned_data
