@@ -1,107 +1,150 @@
+
 {% extends 'equipamentos/base.html' %}
 
-{% block title %}
-Atividades
-{% endblock %}
+{% block title %}Atividades | KitRedes{% endblock %}
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container">
 
-    <div>
-        <h1>Atividades</h1>
+    <div class="cabecalho-listagem">
+        <div>
+            <span class="etiqueta-pagina">
+                <i class="bi bi-journal-bookmark"></i>
+                ÁREA DE APRENDIZAGEM
+            </span>
 
-        <p class="text-muted">
-            Atividades práticas dos kits educacionais.
-        </p>
+            <h1 class="titulo-pagina">Atividades</h1>
+
+            <p class="texto-secundario">
+                Gerencie as atividades práticas dos kits educacionais.
+            </p>
+        </div>
+
+        <a href="{% url 'nova_atividade' %}"
+           class="btn btn-kitredes">
+            <i class="bi bi-plus-lg me-2"></i>
+            Adicionar atividade
+        </a>
     </div>
 
-    <a href="{% url 'nova_atividade' %}"
-       class="btn btn-primary">
-        Adicionar atividade
-    </a>
+    <div class="indicador-kitredes mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icone-listagem icone-listagem-verde">
+                <i class="bi bi-journal-check"></i>
+            </div>
 
-</div>
+            <div>
+                <div class="valor">{{ atividades|length }}</div>
+                <div class="descricao">
+                    Atividades cadastradas
+                </div>
+            </div>
+        </div>
+    </div>
 
-<div class="card shadow-sm">
+    <div class="painel-listagem">
 
-    <div class="card-body">
+        <div class="painel-listagem-cabecalho">
+            <div>
+                <h5>Atividades cadastradas</h5>
+                <p>Consulte e gerencie as atividades do sistema.</p>
+            </div>
+
+            <span class="contador-listagem">
+                {{ atividades|length }} registros
+            </span>
+        </div>
 
         {% if atividades %}
 
             <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
+                <table class="table tabela-atividades align-middle">
 
                     <thead>
-
                         <tr>
-                            <th>ID</th>
-                            <th>Título</th>
-                            <th>Kit</th>
+                            <th>#</th>
+                            <th>Atividade</th>
+                            <th>Kit relacionado</th>
                             <th>Organização</th>
                             <th class="text-end">Ações</th>
                         </tr>
-
                     </thead>
 
                     <tbody>
-
                         {% for atividade in atividades %}
-
                             <tr>
-
                                 <td>
-                                    {{ atividade.id }}
+                                    <span class="numero-atividade">
+                                        {{ forloop.counter }}
+                                    </span>
                                 </td>
 
                                 <td>
-                                    <strong>
+                                    <strong class="nome-atividade">
                                         {{ atividade.titulo }}
                                     </strong>
                                 </td>
 
                                 <td>
-                                    {{ atividade.kit.nome }}
+                                    <span class="informacao-kit">
+                                        <i class="bi bi-box-seam"></i>
+                                        {{ atividade.kit.nome|default:"Nenhum kit associado" }}
+                                    </span>
                                 </td>
 
                                 <td>
                                     {{ atividade.organizacao|default:"Não informada" }}
                                 </td>
 
-                                <td class="text-end">
+                                <td>
+                                    <div class="acoes-atividade">
 
-                                    <a href="{% url 'detalhes_atividade' atividade.id %}"
-                                       class="btn btn-sm btn-primary">
-                                        Detalhes
-                                    </a>
+                                        <a href="{% url 'detalhes_atividade' atividade.id %}"
+                                           class="acao-visualizar"
+                                           title="Ver detalhes">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
 
-                                    <a href="{% url 'editar_atividade' atividade.id %}"
-                                       class="btn btn-sm btn-warning">
-                                        Editar
-                                    </a>
+                                        <a href="{% url 'editar_atividade' atividade.id %}"
+                                           class="acao-editar"
+                                           title="Editar atividade">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
 
-                                    <a href="{% url 'excluir_atividade' atividade.id %}"
-                                       class="btn btn-sm btn-danger">
-                                        Excluir
-                                    </a>
+                                        <a href="{% url 'excluir_atividade' atividade.id %}"
+                                           class="acao-excluir"
+                                           title="Excluir atividade">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
 
+                                    </div>
                                 </td>
-
                             </tr>
-
                         {% endfor %}
-
                     </tbody>
 
                 </table>
-
             </div>
 
         {% else %}
 
-            <div class="alert alert-info mb-0">
-                Nenhuma atividade cadastrada.
+            <div class="estado-vazio">
+                <div class="estado-vazio-icone">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+
+                <h5>Nenhuma atividade cadastrada</h5>
+
+                <p>
+                    Comece adicionando uma atividade prática ao KitRedes.
+                </p>
+
+                <a href="{% url 'nova_atividade' %}"
+                   class="btn btn-kitredes">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Adicionar primeira atividade
+                </a>
             </div>
 
         {% endif %}

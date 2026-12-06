@@ -1,160 +1,144 @@
+
 {% extends 'equipamentos/base.html' %}
 
-{% block title %}
-Detalhes da atividade
-{% endblock %}
+{% block title %}Detalhes da atividade | KitRedes{% endblock %}
 
 {% block content %}
 
-<div class="row justify-content-center">
+<div class="container">
 
-    <div class="col-md-9">
+    <div class="cabecalho-detalhes">
+        <div>
+            <span class="etiqueta-pagina">
+                <i class="bi bi-journal-text"></i>
+                ÁREA DE APRENDIZAGEM
+            </span>
 
-        <div class="card shadow-sm">
+            <h1 class="titulo-pagina">Detalhes da atividade</h1>
 
-            <div class="card-body">
+            <p class="texto-secundario">
+                Confira as informações e as etapas desta atividade prática.
+            </p>
+        </div>
 
-                <h1 class="mb-4">
-                    {{ atividade.titulo }}
-                </h1>
+        <a href="{% url 'lista_atividades' %}"
+           class="btn btn-secundario-kitredes">
+            <i class="bi bi-arrow-left me-2"></i>
+            Voltar
+        </a>
+    </div>
 
-                <div class="mb-4">
+    <div class="painel-detalhes-atividade">
 
-                    <h5>Kit</h5>
+        <div class="detalhes-atividade-topo">
+            <div class="icone-detalhes-atividade">
+                <i class="bi bi-journal-check"></i>
+            </div>
 
-                    <p>
-                        {{ atividade.kit.nome }}
-                    </p>
+            <div>
+                <span class="texto-secundario">Atividade prática</span>
+                <h2>{{ atividade.titulo }}</h2>
+            </div>
+        </div>
 
+        <div class="detalhes-atividade-conteudo">
+
+            <section class="secao-detalhes">
+                <div class="titulo-secao-detalhes">
+                    <i class="bi bi-box-seam"></i>
+                    <h5>Kit utilizado</h5>
                 </div>
 
-                <div class="mb-4">
+                <div class="informacao-detalhe destaque-detalhe">
+                    <i class="bi bi-box-seam"></i>
+                    <span>{{ atividade.kit.nome|default:"Nenhum kit associado" }}</span>
+                </div>
+            </section>
 
+            <section class="secao-detalhes">
+                <div class="titulo-secao-detalhes">
+                    <i class="bi bi-bullseye"></i>
                     <h5>Objetivo</h5>
-
-                    <p>
-                        {{ atividade.objetivo }}
-                    </p>
-
                 </div>
 
-                <div class="mb-4">
+                <p>{{ atividade.objetivo|default:"Nenhum objetivo informado." }}</p>
+            </section>
 
+            <section class="secao-detalhes">
+                <div class="titulo-secao-detalhes">
+                    <i class="bi bi-card-text"></i>
                     <h5>Descrição</h5>
-
-                    {% if atividade.descricao %}
-
-                        <p>
-                            {{ atividade.descricao }}
-                        </p>
-
-                    {% else %}
-
-                        <p class="text-muted">
-                            Nenhuma descrição informada.
-                        </p>
-
-                    {% endif %}
-
                 </div>
 
-                <div class="mb-4">
+                <p>
+                    {{ atividade.descricao|default:"Nenhuma descrição informada." }}
+                </p>
+            </section>
 
-                    <h5>Organização</h5>
+            <div class="linha-detalhes">
+
+                <section class="secao-detalhes">
+                    <div class="titulo-secao-detalhes">
+                        <i class="bi bi-people"></i>
+                        <h5>Organização</h5>
+                    </div>
 
                     <p>
                         {{ atividade.organizacao|default:"Não informada" }}
                     </p>
+                </section>
 
-                </div>
-
-                <div class="mb-4">
-
-                    <h5>Produto esperado</h5>
+                <section class="secao-detalhes">
+                    <div class="titulo-secao-detalhes">
+                        <i class="bi bi-flag"></i>
+                        <h5>Produto esperado</h5>
+                    </div>
 
                     <p>
                         {{ atividade.produto_esperado|default:"Não informado" }}
                     </p>
-
-                </div>
-
-                <div class="mb-4">
-
-                    <h5>Equipamentos utilizados</h5>
-
-                    {% if atividade.equipamentos.all %}
-
-                        <ul class="list-group">
-
-                            {% for equipamento in atividade.equipamentos.all %}
-
-                                <li class="list-group-item">
-                                    {{ equipamento.nome }}
-                                </li>
-
-                            {% empty %}
-
-                                <li class="list-group-item text-muted">
-                                    Nenhum equipamento associado.
-                                </li>
-
-                            {% endfor %}
-
-                        </ul>
-
-                    {% endif %}
-
-                </div>
-
-                <div class="mb-4">
-
-                    <h5>Etapas</h5>
-
-                    {% if atividade.etapas.all %}
-
-                        <ol class="list-group list-group-numbered">
-
-                            {% for etapa in atividade.etapas.all %}
-
-                                <li class="list-group-item">
-                                    {{ etapa.titulo }}
-                                </li>
-
-                            {% empty %}
-
-                                <li class="list-group-item text-muted">
-                                    Nenhuma etapa cadastrada.
-                                </li>
-
-                            {% endfor %}
-
-                        </ol>
-
-                    {% endif %}
-
-                </div>
-
-                <div class="mt-4">
-
-                    <a href="{% url 'editar_atividade' atividade.id %}"
-                       class="btn btn-warning">
-                        Editar
-                    </a>
-
-                    <a href="{% url 'excluir_atividade' atividade.id %}"
-                       class="btn btn-danger">
-                        Excluir
-                    </a>
-
-                    <a href="{% url 'lista_atividades' %}"
-                       class="btn btn-secondary">
-                        Voltar
-                    </a>
-
-                </div>
+                </section>
 
             </div>
 
+            <section class="secao-detalhes secao-etapas">
+                <div class="titulo-secao-detalhes">
+                    <i class="bi bi-list-ol"></i>
+                    <h5>Etapas da atividade</h5>
+                </div>
+
+                {% for etapa in atividade.etapas.all %}
+                    <div class="item-etapa-detalhes">
+                        <span class="numero-etapa-detalhes">
+                            {{ forloop.counter }}
+                        </span>
+
+                        <div>
+                            <strong>{{ etapa.titulo }}</strong>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="estado-vazio-detalhes">
+                        <i class="bi bi-list-check"></i>
+                        <p>Nenhuma etapa cadastrada para esta atividade.</p>
+                    </div>
+                {% endfor %}
+            </section>
+
+        </div>
+
+        <div class="rodape-detalhes-atividade">
+            <a href="{% url 'editar_atividade' atividade.id %}"
+               class="btn btn-editar-kitredes">
+                <i class="bi bi-pencil-square me-2"></i>
+                Editar atividade
+            </a>
+
+            <a href="{% url 'excluir_atividade' atividade.id %}"
+               class="btn btn-excluir-kitredes">
+                <i class="bi bi-trash me-2"></i>
+                Excluir atividade
+            </a>
         </div>
 
     </div>

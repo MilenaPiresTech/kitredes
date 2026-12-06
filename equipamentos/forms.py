@@ -157,7 +157,7 @@ class KitForm(forms.ModelForm):
 
         return nome
 
-#  ======================================  gustavo: mechi a aqui tbm e add mais um bloco pra evitar um possivel erro de integridade
+
 class ItemKitForm(forms.ModelForm):
     class Meta:
         model = ItemKit
@@ -209,20 +209,9 @@ class ItemKitForm(forms.ModelForm):
                 )
 
         return equipamento
+    
 
-# ================================================================================
 class AtividadeForm(forms.ModelForm):
-    equipamentos = forms.ModelMultipleChoiceField(
-        queryset=Equipamento.objects.all(),
-        required=False,
-        widget=forms.SelectMultiple(
-            attrs={
-                'class': 'form-select',
-                'size': 8
-            }
-        )
-    )
-
     class Meta:
         model = Atividade
         fields = [
@@ -232,7 +221,6 @@ class AtividadeForm(forms.ModelForm):
             'organizacao',
             'produto_esperado',
             'kit',
-            'equipamentos',
         ]
 
         widgets = {
@@ -284,17 +272,8 @@ class AtividadeForm(forms.ModelForm):
                 'O título deve possuir pelo menos 5 caracteres.'
             )
 
-        return titulo
-
-    def save(self, commit=True):
-        atividade = super().save(commit=commit)
-
-        if commit:
-            atividade.equipamentos.set(
-                self.cleaned_data['equipamentos']
-            )
-
-        return atividade
+        return titulo.strip()
+    
 
 class EtapaForm(forms.ModelForm):
     class Meta:
@@ -308,37 +287,27 @@ class EtapaForm(forms.ModelForm):
         ]
 
         widgets = {
-            'titulo': forms.TextInput(
-                attrs={
-                    'class': 'form-control',
-                    'placeholder': 'Título da etapa'
-                }
-            ),
-            'descricao': forms.Textarea(
-                attrs={
-                    'class': 'form-control',
-                    'rows': 5,
-                    'placeholder': 'Descrição da etapa'
-                }
-            ),
-            'ordem': forms.NumberInput(
-                attrs={
-                    'class': 'form-control',
-                    'min': 1
-                }
-            ),
-            'imagem': forms.ClearableFileInput(
-                attrs={
-                    'class': 'form-control'
-                }
-            ),
-            'atividade': forms.Select(
-                attrs={
-                    'class': 'form-select'
-                }
-            ),
+            'titulo': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Título da etapa'
+            }),
+            'descricao': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Descrição da etapa'
+            }),
+            'ordem': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': 1
+            }),
+            'imagem': forms.ClearableFileInput(attrs={
+                'class': 'form-control'
+            }),
+            'atividade': forms.Select(attrs={
+                'class': 'form-select'
+            }),
         }
-# ================================================== gustavo mecheu 
+
     def clean_titulo(self):
         titulo = self.cleaned_data['titulo']
 
@@ -347,7 +316,7 @@ class EtapaForm(forms.ModelForm):
                 'O título deve possuir pelo menos 3 caracteres.'
             )
 
-        return titulo
+        return titulo.strip()
 
     def clean_ordem(self):
         ordem = self.cleaned_data['ordem']

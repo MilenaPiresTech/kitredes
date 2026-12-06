@@ -157,7 +157,7 @@ def cadastro_aluno(request):
             elif User.objects.filter(username=matricula).exists():
                 erro = 'Já existe uma conta cadastrada com essa matrícula.'
 
-            # PRIMEIRA ETAPA: geração do código.
+            #Geração do código.
             elif not etapa_confirmacao:
                 codigo_gerado = f'{secrets.randbelow(1000000):06d}'
 
@@ -201,7 +201,7 @@ def cadastro_aluno(request):
                         'Tente novamente.'
                     )
 
-            # SEGUNDA ETAPA: confirmação do código.
+            # Confirmação do código.
             else:
                 if not codigo:
                     erro = 'Informe o código de verificação.'
@@ -455,9 +455,7 @@ def finalizar_cadastro_professor(request):
         {'erro': erro}
     )
 
-# =========================
 # GERENCIAMENTO DE PROFESSORES
-# =========================
 
 @user_passes_test(
     lambda usuario: usuario.is_authenticated and usuario.is_staff,
@@ -907,9 +905,7 @@ def excluir_kit(request, id):
         {'kit': kit}
     )
 
-# =========================
 # GERENCIAMENTO DE ITENS DO KIT
-# =========================
 
 def adicionar_item_kit(request, kit_id):
 
@@ -1008,12 +1004,12 @@ def excluir_item_kit(request, id):
         }
     )
 
-# =========================
 # CRUD DE ATIVIDADE
-# =========================
 
 def lista_atividades(request):
-    atividades = Atividade.objects.all()
+    atividades = Atividade.objects.select_related(
+        'kit'
+    ).all()
 
     return render(
         request,
@@ -1023,13 +1019,18 @@ def lista_atividades(request):
 
 
 def nova_atividade(request):
-
     if request.method == 'POST':
         form = AtividadeForm(request.POST)
 
         if form.is_valid():
-            form.save()
-            return redirect('lista_atividades')
+            atividade = form.save()
+
+            messages.success(
+                request,
+                'Atividade cadastrada com sucesso!'
+            )
+
+            return redirect('detalhes_atividade', id=atividade.id)
 
     else:
         form = AtividadeForm()
@@ -1045,9 +1046,8 @@ def nova_atividade(request):
 
 
 def detalhes_atividade(request, id):
-
     atividade = get_object_or_404(
-        Atividade,
+        Atividade.objects.select_related('kit').prefetch_related('etapas'),
         id=id
     )
 
@@ -1059,7 +1059,6 @@ def detalhes_atividade(request, id):
 
 
 def editar_atividade(request, id):
-
     atividade = get_object_or_404(
         Atividade,
         id=id
@@ -1074,6 +1073,11 @@ def editar_atividade(request, id):
         if form.is_valid():
             form.save()
 
+            messages.success(
+                request,
+                'Atividade atualizada com sucesso!'
+            )
+
             return redirect(
                 'detalhes_atividade',
                 id=atividade.id
@@ -1082,12 +1086,7 @@ def editar_atividade(request, id):
     else:
         form = AtividadeForm(
             instance=atividade
-            
         )
-
-        form.initial['equipamentos'] = atividade.equipamentos.all()
-
-        
 
     return render(
         request,
@@ -1100,7 +1099,6 @@ def editar_atividade(request, id):
 
 
 def excluir_atividade(request, id):
-
     atividade = get_object_or_404(
         Atividade,
         id=id
@@ -1108,6 +1106,12 @@ def excluir_atividade(request, id):
 
     if request.method == 'POST':
         atividade.delete()
+
+        messages.success(
+            request,
+            'Atividade excluída com sucesso!'
+        )
+
         return redirect('lista_atividades')
 
     return render(
@@ -1115,9 +1119,8 @@ def excluir_atividade(request, id):
         'equipamentos/atividades/excluir.html',
         {'atividade': atividade}
     )
-# =========================
+
 # CRUD DE ETAPA
-# =========================
 
 def lista_etapas(request):
     etapas = Etapa.objects.all()
