@@ -27,6 +27,16 @@ Etapas
 
     <div class="card-body">
 
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-md-10">
+                <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por título ou descrição">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                <a href="{{ request.path }}" class="btn btn-outline-secondary">Limpar</a>
+            </div>
+        </form>
+
         {% if etapas %}
 
             <div class="table-responsive">
@@ -95,6 +105,8 @@ Etapas
                 </table>
 
             </div>
+
+        {% include 'equipamentos/_paginacao.html' with page_obj=etapas %}
 
         {% else %}
 

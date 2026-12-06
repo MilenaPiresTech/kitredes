@@ -35,7 +35,7 @@
             </div>
 
             <div>
-                <div class="valor">{{ atividades|length }}</div>
+                <div class="valor">{{ atividades.paginator.count }}</div>
                 <div class="descricao">
                     Atividades cadastradas
                 </div>
@@ -52,9 +52,27 @@
             </div>
 
             <span class="contador-listagem">
-                {{ atividades|length }} registros
+                {{ atividades.paginator.count }} registros
             </span>
         </div>
+
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-md-6">
+                <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por título, objetivo ou descrição">
+            </div>
+            <div class="col-md-4">
+                <select name="kit" class="form-select">
+                    <option value="">Todos os kits</option>
+                    {% for kit in kits %}
+                    <option value="{{ kit.id }}" {% if kit_selecionado == kit.id|stringformat:"s" %}selected{% endif %}>{{ kit.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                <a href="{{ request.path }}" class="btn btn-outline-secondary">Limpar</a>
+            </div>
+        </form>
 
         {% if atividades %}
 
@@ -126,6 +144,8 @@
 
                 </table>
             </div>
+
+        {% include 'equipamentos/_paginacao.html' with page_obj=atividades %}
 
         {% else %}
 

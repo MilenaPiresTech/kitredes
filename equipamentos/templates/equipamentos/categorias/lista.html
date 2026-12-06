@@ -26,6 +26,16 @@ Categorias
 
     <div class="card-body">
 
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-md-10">
+                <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por nome ou descrição">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                <a href="{{ request.path }}" class="btn btn-outline-secondary">Limpar</a>
+            </div>
+        </form>
+
         {% if categorias %}
 
             <div class="table-responsive">
@@ -89,6 +99,8 @@ Categorias
                 </table>
 
             </div>
+
+        {% include 'equipamentos/_paginacao.html' with page_obj=categorias %}
 
         {% else %}
 
