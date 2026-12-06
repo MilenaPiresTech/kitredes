@@ -5,8 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
 
 
-def pode_gerenciar(usuario):
-    """Administradores (staff) e professores podem cadastrar, editar e excluir."""
+def eh_administrador(usuario):
+    return usuario.is_authenticated and usuario.is_staff
+
+
+def pode_gerenciar_catalogo(usuario):
+    """Administrador e professor gerenciam o conteúdo (cadastro, edição e exclusão)."""
     if not usuario.is_authenticated:
         return False
 
@@ -17,15 +21,21 @@ def pode_gerenciar(usuario):
     return perfil is not None and perfil.tipo_usuario == 'professor'
 
 
-def gerente_required(view):
-    @wraps(view)
-    def wrapper(request, *args, **kwargs):
-        if not pode_gerenciar(request.user):
-            messages.error(
-                request,
-                'Você não tem permissão para realizar essa ação.'
-            )
-            return redirect('inicio')
-        return view(request, *args, **kwargs)
+def _restrito(teste, mensagem):
+    def decorador(view):
+        @wraps(view)
+        def wrapper(request, *args, **kwargs):
+            if not teste(request.user):
+                messages.error(request, mensagem)
+                return redirect('inicio')
+            return view(request, *args, **kwargs)
 
-    return login_required(login_url='login')(wrapper)
+        return login_required(login_url='login')(wrapper)
+
+    return decorador
+
+
+catalogo_required = _restrito(
+    pode_gerenciar_catalogo,
+    'Você não tem permissão para realizar essa ação.'
+)

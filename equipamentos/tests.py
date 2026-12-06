@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import AutorizacaoAcesso, Categoria, Perfil
+from .models import AutorizacaoAcesso, Categoria, Kit, Perfil
 from .views import MAX_TENTATIVAS_CODIGO
 
 
@@ -187,3 +187,34 @@ class LimiteTentativasCodigoTest(TestCase):
         self._confirmar(novo_codigo)
 
         self.assertTrue(User.objects.filter(username='GBI12345').exists())
+
+
+class PermissoesConteudoTest(TestCase):
+
+    def setUp(self):
+        self.categoria = Categoria.objects.create(nome='Cabos e Conectores')
+        self.kit = Kit.objects.create(nome='Kit Ethernet')
+
+        professor = User.objects.create_user('PROF1', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=professor, matricula='PROF1', tipo_usuario='professor'
+        )
+
+    def test_professor_cadastra_categoria(self):
+        self.client.login(username='PROF1', password='senhaforte123')
+        self.client.post(reverse('nova_categoria'), {'nome': 'Ferramentas', 'descricao': ''})
+        self.assertTrue(Categoria.objects.filter(nome='Ferramentas').exists())
+
+    def test_professor_exclui_kit(self):
+        self.client.login(username='PROF1', password='senhaforte123')
+        self.client.post(reverse('excluir_kit', args=[self.kit.id]))
+        self.assertFalse(Kit.objects.filter(id=self.kit.id).exists())
+
+    def test_aluno_nao_exclui_kit(self):
+        aluno = User.objects.create_user('GBI12345', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=aluno, matricula='GBI12345', tipo_usuario='aluno', semestre=3
+        )
+        self.client.login(username='GBI12345', password='senhaforte123')
+        self.client.post(reverse('excluir_kit', args=[self.kit.id]))
+        self.assertTrue(Kit.objects.filter(id=self.kit.id).exists())
