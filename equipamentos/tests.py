@@ -385,3 +385,51 @@ class CRUDCompletoTest(TestCase):
         self.assertEqual(self.etapa.titulo, 'Separar')
         self.client.post(reverse('excluir_etapa', args=[self.etapa.id]))
         self.assertFalse(Etapa.objects.filter(id=self.etapa.id).exists())
+
+
+class BotoesPorPerfilTest(TestCase):
+    """Aluno visualiza o conteúdo, mas não vê botões de cadastro, edição ou exclusão."""
+
+    def setUp(self):
+        self.categoria = Categoria.objects.create(nome='Cabos')
+        self.kit = Kit.objects.create(nome='Kit Ethernet')
+        self.atividade = Atividade.objects.create(
+            titulo='Montagem de cabos', objetivo='o', kit=self.kit
+        )
+        self.etapa = Etapa.objects.create(
+            titulo='Separar', descricao='d', ordem=1, atividade=self.atividade
+        )
+        aluno = User.objects.create_user('GBI12345', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=aluno, matricula='GBI12345', tipo_usuario='aluno', semestre=3
+        )
+        self.client.login(username='GBI12345', password='senhaforte123')
+
+    def _nao_mostra_acoes(self, url):
+        resposta = self.client.get(url)
+        self.assertEqual(resposta.status_code, 200)
+        conteudo = resposta.content.decode()
+        for trecho in ['/editar/', '/excluir/', '/nova/', '/novo/', '/adicionar/']:
+            self.assertNotIn(trecho, conteudo, f'{trecho} apareceu para o aluno em {url}')
+
+    def test_aluno_nao_ve_botoes_nas_listas(self):
+        for url in [reverse('lista_categorias'), reverse('lista_equipamentos'),
+                    reverse('lista_kits'), reverse('lista_atividades'),
+                    reverse('lista_etapas')]:
+            self._nao_mostra_acoes(url)
+
+    def test_aluno_nao_ve_botoes_nos_detalhes(self):
+        for url in [reverse('detalhes_categoria', args=[self.categoria.id]),
+                    reverse('detalhes_kit', args=[self.kit.id]),
+                    reverse('detalhes_atividade', args=[self.atividade.id]),
+                    reverse('detalhes_etapa', args=[self.etapa.id])]:
+            self._nao_mostra_acoes(url)
+
+    def test_professor_ve_botoes(self):
+        professor = User.objects.create_user('PROF1', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=professor, matricula='PROF1', tipo_usuario='professor'
+        )
+        self.client.login(username='PROF1', password='senhaforte123')
+        conteudo = self.client.get(reverse('lista_categorias')).content.decode()
+        self.assertIn('/editar/', conteudo)
