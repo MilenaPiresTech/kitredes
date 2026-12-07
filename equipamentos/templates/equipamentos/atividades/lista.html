@@ -21,11 +21,11 @@
             </p>
         </div>
 
-        <a href="{% url 'nova_atividade' %}"
+        {% if pode_gerenciar %}<a href="{% url 'nova_atividade' %}"
            class="btn btn-kitredes">
             <i class="bi bi-plus-lg me-2"></i>
             Adicionar atividade
-        </a>
+        </a>{% endif %}
     </div>
 
     <div class="indicador-kitredes mb-4">
@@ -124,17 +124,17 @@
                                             <i class="bi bi-eye"></i>
                                         </a>
 
-                                        <a href="{% url 'editar_atividade' atividade.id %}"
+                                        {% if pode_gerenciar %}<a href="{% url 'editar_atividade' atividade.id %}"
                                            class="acao-editar"
                                            title="Editar atividade">
                                             <i class="bi bi-pencil-square"></i>
-                                        </a>
+                                        </a>{% endif %}
 
-                                        <a href="{% url 'excluir_atividade' atividade.id %}"
+                                        {% if pode_gerenciar %}<a href="{% url 'excluir_atividade' atividade.id %}"
                                            class="acao-excluir"
                                            title="Excluir atividade">
                                             <i class="bi bi-trash"></i>
-                                        </a>
+                                        </a>{% endif %}
 
                                     </div>
                                 </td>
@@ -160,11 +160,11 @@
                     Comece adicionando uma atividade prática ao KitRedes.
                 </p>
 
-                <a href="{% url 'nova_atividade' %}"
+                {% if pode_gerenciar %}<a href="{% url 'nova_atividade' %}"
                    class="btn btn-kitredes">
                     <i class="bi bi-plus-lg me-2"></i>
                     Adicionar primeira atividade
-                </a>
+                </a>{% endif %}
             </div>
 
         {% endif %}

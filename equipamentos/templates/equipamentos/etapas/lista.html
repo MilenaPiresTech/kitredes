@@ -16,10 +16,10 @@ Etapas
         </p>
     </div>
 
-    <a href="{% url 'nova_etapa' %}"
+    {% if pode_gerenciar %}<a href="{% url 'nova_etapa' %}"
        class="btn btn-primary">
         Adicionar etapa
-    </a>
+    </a>{% endif %}
 
 </div>
 
@@ -84,15 +84,15 @@ Etapas
                                         Detalhes
                                     </a>
 
-                                    <a href="{% url 'editar_etapa' etapa.id %}"
+                                    {% if pode_gerenciar %}<a href="{% url 'editar_etapa' etapa.id %}"
                                        class="btn btn-sm btn-warning">
                                         Editar
-                                    </a>
+                                    </a>{% endif %}
 
-                                    <a href="{% url 'excluir_etapa' etapa.id %}"
+                                    {% if pode_gerenciar %}<a href="{% url 'excluir_etapa' etapa.id %}"
                                        class="btn btn-sm btn-danger">
                                         Excluir
-                                    </a>
+                                    </a>{% endif %}
 
                                 </td>
 

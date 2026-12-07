@@ -65,15 +65,15 @@ Detalhes da etapa
 
                 <div class="mt-4">
 
-                    <a href="{% url 'editar_etapa' etapa.id %}"
+                    {% if pode_gerenciar %}<a href="{% url 'editar_etapa' etapa.id %}"
                        class="btn btn-warning">
                         Editar
-                    </a>
+                    </a>{% endif %}
 
-                    <a href="{% url 'excluir_etapa' etapa.id %}"
+                    {% if pode_gerenciar %}<a href="{% url 'excluir_etapa' etapa.id %}"
                        class="btn btn-danger">
                         Excluir
-                    </a>
+                    </a>{% endif %}
 
                     <a href="{% url 'lista_etapas' %}"
                        class="btn btn-secondary">

@@ -65,15 +65,15 @@ Detalhes da categoria
 
                 <div class="mt-4">
 
-                    <a href="{% url 'editar_categoria' categoria.id %}"
+                    {% if pode_gerenciar %}<a href="{% url 'editar_categoria' categoria.id %}"
                        class="btn btn-warning">
                         Editar
-                    </a>
+                    </a>{% endif %}
 
-                    <a href="{% url 'excluir_categoria' categoria.id %}"
+                    {% if pode_gerenciar %}<a href="{% url 'excluir_categoria' categoria.id %}"
                        class="btn btn-danger">
                         Excluir
-                    </a>
+                    </a>{% endif %}
 
                     <a href="{% url 'lista_categorias' %}"
                        class="btn btn-secondary">

@@ -16,10 +16,10 @@ Equipamentos
         </p>
     </div>
 
-    <a href="{% url 'novo_equipamento' %}"
+    {% if pode_gerenciar %}<a href="{% url 'novo_equipamento' %}"
        class="btn btn-primary">
         + Adicionar equipamento
-    </a>
+    </a>{% endif %}
 
 </div>
 
@@ -86,15 +86,15 @@ Equipamentos
                                 Detalhes
                             </a>
 
-                            <a href="{% url 'editar_equipamento' equipamento.id %}"
+                            {% if pode_gerenciar %}<a href="{% url 'editar_equipamento' equipamento.id %}"
                                class="btn btn-sm btn-warning">
                                 Editar
-                            </a>
+                            </a>{% endif %}
 
-                            <a href="{% url 'excluir_equipamento' equipamento.id %}"
+                            {% if pode_gerenciar %}<a href="{% url 'excluir_equipamento' equipamento.id %}"
                                class="btn btn-sm btn-danger">
                                 Excluir
-                            </a>
+                            </a>{% endif %}
 
                         </td>
 

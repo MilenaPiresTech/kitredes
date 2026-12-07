@@ -16,9 +16,9 @@
             </p>
         </div>
 
-        <a href="{% url 'novo_kit' %}" class="btn btn-primary">
+        {% if pode_gerenciar %}<a href="{% url 'novo_kit' %}" class="btn btn-primary">
             <i class="bi bi-plus-circle"></i> Adicionar kit
-        </a>
+        </a>{% endif %}
 
     </div>
 
@@ -92,15 +92,15 @@
                                             Detalhes
                                         </a>
 
-                                        <a href="{% url 'editar_kit' kit.id %}"
+                                        {% if pode_gerenciar %}<a href="{% url 'editar_kit' kit.id %}"
                                            class="btn btn-sm btn-warning">
                                             Editar
-                                        </a>
+                                        </a>{% endif %}
 
-                                        <a href="{% url 'excluir_kit' kit.id %}"
+                                        {% if pode_gerenciar %}<a href="{% url 'excluir_kit' kit.id %}"
                                            class="btn btn-sm btn-danger">
                                             Excluir
-                                        </a>
+                                        </a>{% endif %}
 
                                     </td>
 

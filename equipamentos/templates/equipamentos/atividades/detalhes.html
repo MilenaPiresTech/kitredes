@@ -128,17 +128,17 @@
         </div>
 
         <div class="rodape-detalhes-atividade">
-            <a href="{% url 'editar_atividade' atividade.id %}"
+            {% if pode_gerenciar %}<a href="{% url 'editar_atividade' atividade.id %}"
                class="btn btn-editar-kitredes">
                 <i class="bi bi-pencil-square me-2"></i>
                 Editar atividade
-            </a>
+            </a>{% endif %}
 
-            <a href="{% url 'excluir_atividade' atividade.id %}"
+            {% if pode_gerenciar %}<a href="{% url 'excluir_atividade' atividade.id %}"
                class="btn btn-excluir-kitredes">
                 <i class="bi bi-trash me-2"></i>
                 Excluir atividade
-            </a>
+            </a>{% endif %}
         </div>
 
     </div>

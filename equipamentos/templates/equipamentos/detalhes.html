@@ -71,15 +71,15 @@ Detalhes do equipamento
 
         <div class="mt-4">
 
-            <a href="{% url 'editar_equipamento' equipamento.id %}"
+            {% if pode_gerenciar %}<a href="{% url 'editar_equipamento' equipamento.id %}"
                class="btn btn-warning">
                 Editar
-            </a>
+            </a>{% endif %}
 
-            <a href="{% url 'excluir_equipamento' equipamento.id %}"
+            {% if pode_gerenciar %}<a href="{% url 'excluir_equipamento' equipamento.id %}"
                class="btn btn-danger">
                 Excluir
-            </a>
+            </a>{% endif %}
 
             <a href="{% url 'lista_equipamentos' %}"
                class="btn btn-secondary">

@@ -15,10 +15,10 @@ Categorias
         </p>
     </div>
 
-    <a href="{% url 'nova_categoria' %}"
+    {% if pode_gerenciar %}<a href="{% url 'nova_categoria' %}"
        class="btn btn-primary">
         Adicionar categoria
-    </a>
+    </a>{% endif %}
 
 </div>
 
@@ -78,15 +78,15 @@ Categorias
                                         Detalhes
                                     </a>
 
-                                    <a href="{% url 'editar_categoria' categoria.id %}"
+                                    {% if pode_gerenciar %}<a href="{% url 'editar_categoria' categoria.id %}"
                                        class="btn btn-sm btn-warning">
                                         Editar
-                                    </a>
+                                    </a>{% endif %}
 
-                                    <a href="{% url 'excluir_categoria' categoria.id %}"
+                                    {% if pode_gerenciar %}<a href="{% url 'excluir_categoria' categoria.id %}"
                                        class="btn btn-sm btn-danger">
                                         Excluir
-                                    </a>
+                                    </a>{% endif %}
 
                                 </td>
 

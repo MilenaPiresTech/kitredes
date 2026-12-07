@@ -19,10 +19,10 @@
                     </p>
                 </div>
 
-                <a href="{% url 'editar_kit' kit.id %}"
+                {% if pode_gerenciar %}<a href="{% url 'editar_kit' kit.id %}"
                    class="btn btn-warning">
                     <i class="bi bi-pencil"></i> Editar kit
-                </a>
+                </a>{% endif %}
 
             </div>
 
@@ -116,15 +116,15 @@
 
             <div class="d-flex flex-wrap gap-2 mt-4">
 
-                <a href="{% url 'editar_kit' kit.id %}"
+                {% if pode_gerenciar %}<a href="{% url 'editar_kit' kit.id %}"
                    class="btn btn-warning">
                     Editar kit
-                </a>
+                </a>{% endif %}
 
-                <a href="{% url 'excluir_kit' kit.id %}"
+                {% if pode_gerenciar %}<a href="{% url 'excluir_kit' kit.id %}"
                    class="btn btn-danger">
                     Excluir kit
-                </a>
+                </a>{% endif %}
 
                 <a href="{% url 'lista_kits' %}"
                    class="btn btn-secondary">
