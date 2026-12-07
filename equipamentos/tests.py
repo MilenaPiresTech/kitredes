@@ -6,7 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .forms import EtapaForm
-from .models import Atividade, AutorizacaoAcesso, Categoria, Equipamento, Etapa, Kit, Perfil
+from .models import Atividade, AutorizacaoAcesso, Categoria, Equipamento, Etapa, ItemKit, Kit, Perfil
 from .views import MAX_TENTATIVAS_CODIGO
 
 
@@ -293,3 +293,95 @@ class OrdemEtapaUnicaTest(TestCase):
             'atividade': outra.id,
         })
         self.assertTrue(form.is_valid(), form.errors)
+
+
+class CRUDCompletoTest(TestCase):
+    """Cadastro, listagem, detalhes, edição e exclusão de cada módulo (como professor)."""
+
+    def setUp(self):
+        professor = User.objects.create_user('PROF1', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=professor, matricula='PROF1', tipo_usuario='professor'
+        )
+        self.client.login(username='PROF1', password='senhaforte123')
+
+        self.categoria = Categoria.objects.create(nome='Cabos')
+        self.equipamento = Equipamento.objects.create(
+            nome='Cabo CAT6', categoria=self.categoria, quantidade=10
+        )
+        self.kit = Kit.objects.create(nome='Kit Ethernet')
+        self.atividade = Atividade.objects.create(
+            titulo='Montagem de cabos', objetivo='o', kit=self.kit
+        )
+        self.etapa = Etapa.objects.create(
+            titulo='Separar materiais', descricao='d', ordem=1,
+            atividade=self.atividade
+        )
+
+    def test_categoria(self):
+        self.assertEqual(self.client.get(reverse('lista_categorias')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalhes_categoria', args=[self.categoria.id])).status_code, 200)
+        self.client.post(reverse('nova_categoria'), {'nome': 'Ferramentas', 'descricao': ''})
+        self.assertTrue(Categoria.objects.filter(nome='Ferramentas').exists())
+        self.client.post(reverse('editar_categoria', args=[self.categoria.id]), {'nome': 'Cabos e Conectores', 'descricao': ''})
+        self.categoria.refresh_from_db()
+        self.assertEqual(self.categoria.nome, 'Cabos e Conectores')
+        self.client.post(reverse('excluir_categoria', args=[self.categoria.id]))
+        self.assertFalse(Categoria.objects.filter(id=self.categoria.id).exists())
+
+    def test_equipamento(self):
+        self.assertEqual(self.client.get(reverse('lista_equipamentos')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalhes_equipamento', args=[self.equipamento.id])).status_code, 200)
+        self.client.post(reverse('novo_equipamento'), {
+            'nome': 'Alicate', 'descricao': 'd', 'quantidade': 5,
+            'unidade_medida': 'UN', 'categoria': self.categoria.id,
+        })
+        self.assertTrue(Equipamento.objects.filter(nome='Alicate').exists())
+        self.client.post(reverse('editar_equipamento', args=[self.equipamento.id]), {
+            'nome': 'Cabo CAT6 azul', 'descricao': 'd', 'quantidade': 12,
+            'unidade_medida': 'UN', 'categoria': self.categoria.id,
+        })
+        self.equipamento.refresh_from_db()
+        self.assertEqual(self.equipamento.nome, 'Cabo CAT6 azul')
+        self.client.post(reverse('excluir_equipamento', args=[self.equipamento.id]))
+        self.assertFalse(Equipamento.objects.filter(id=self.equipamento.id).exists())
+
+    def test_kit(self):
+        self.assertEqual(self.client.get(reverse('lista_kits')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalhes_kit', args=[self.kit.id])).status_code, 200)
+        self.client.post(reverse('novo_kit'), {
+            'nome': 'Kit Fibra', 'descricao': 'd',
+            'equipamentos': [self.equipamento.id],
+            f'quantidade_{self.equipamento.id}': 2,
+        })
+        novo = Kit.objects.get(nome='Kit Fibra')
+        self.assertEqual(ItemKit.objects.get(kit=novo).quantidade, 2)
+        self.client.post(reverse('editar_kit', args=[self.kit.id]), {'nome': 'Kit Ethernet 2', 'descricao': 'd'})
+        self.kit.refresh_from_db()
+        self.assertEqual(self.kit.nome, 'Kit Ethernet 2')
+        self.client.post(reverse('excluir_kit', args=[self.kit.id]))
+        self.assertFalse(Kit.objects.filter(id=self.kit.id).exists())
+
+    def test_atividade(self):
+        self.assertEqual(self.client.get(reverse('lista_atividades')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalhes_atividade', args=[self.atividade.id])).status_code, 200)
+        dados = {'titulo': 'Teste de cabos', 'objetivo': 'o', 'descricao': 'd',
+                 'organizacao': 'duplas', 'produto_esperado': 'p', 'kit': self.kit.id}
+        self.client.post(reverse('nova_atividade'), dados)
+        self.assertTrue(Atividade.objects.filter(titulo='Teste de cabos').exists())
+        self.client.post(reverse('editar_atividade', args=[self.atividade.id]), {**dados, 'titulo': 'Montagem de cabos Ethernet'})
+        self.atividade.refresh_from_db()
+        self.assertEqual(self.atividade.titulo, 'Montagem de cabos Ethernet')
+        self.client.post(reverse('excluir_atividade', args=[self.atividade.id]))
+        self.assertFalse(Atividade.objects.filter(id=self.atividade.id).exists())
+
+    def test_etapa(self):
+        self.assertEqual(self.client.get(reverse('lista_etapas')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('detalhes_etapa', args=[self.etapa.id])).status_code, 200)
+        self.client.post(reverse('nova_etapa'), {'titulo': 'Crimpar', 'descricao': 'd', 'ordem': 2, 'atividade': self.atividade.id})
+        self.assertTrue(Etapa.objects.filter(titulo='Crimpar').exists())
+        self.client.post(reverse('editar_etapa', args=[self.etapa.id]), {'titulo': 'Separar', 'descricao': 'd', 'ordem': 1, 'atividade': self.atividade.id})
+        self.etapa.refresh_from_db()
+        self.assertEqual(self.etapa.titulo, 'Separar')
+        self.client.post(reverse('excluir_etapa', args=[self.etapa.id]))
+        self.assertFalse(Etapa.objects.filter(id=self.etapa.id).exists())
