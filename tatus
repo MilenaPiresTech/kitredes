@@ -1,0 +1,20 @@
+* [33m8f20498[m[33m ([m[1;31morigin/main[m[33m)[m test: verifica que o aluno não vê botões de ação
+* [33m53c9f65[m feat: esconde botões de cadastro, edição e exclusão para o aluno
+* [33ma4764f5[m feat: adiciona permissão de gerenciamento disponível nos templates
+* [33m4929353[m test: adiciona testes de cadastro, listagem, detalhes, edição e exclusão dos CRUDs
+* [33me5268ec[m test: adiciona testes de ordem única das etapas
+* [33mb824b69[m feat: garante ordem única de etapas dentro de cada atividade
+* [33m2c0b08e[m fix: restaura EMAIL_BACKEND e remove MAILERS, compatível com Django 5 e 6
+* [33m082e2ce[m feat: adiciona mensagem de erro em formulários inválidos e testes de busca e paginação
+* [33m785effa[m feat: adiciona busca, filtros e paginação nas listagens
+* [33me1e21ef[m feat: professor gerencia todo o conteúdo (cadastro, edição e exclusão); aluno só visualiza
+* [33m92afd86[m test: adiciona testes do limite de tentativas
+* [33m9692464[m feat: limita tentativas do código de verificação do aluno
+* [33mb72a15d[m style: melhora visibilidade do botao sair na navbar
+* [33mdaaddf2[m test: adiciona testes de autenticação e permissões
+* [33m155cddf[m feat: restringe CRUD a usuários autenticados e adiciona logout
+* [33m36b464d[m fix: renomeia template item_formulario para .html
+* [33m5fc082b[m fix: corrige indentação do __str__ de SolicitacaoProfessor
+* [33m1b93baa[m fix: remove EMAIL_BACKEND conflitante com MAILERS
+* [33m9690204[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Finaliza cadastro e gerenciamento de atividades
+* [33m76472c8[m Finaliza cadastro e gerenciamento da composição dos kits

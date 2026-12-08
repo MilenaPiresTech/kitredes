@@ -1,0 +1,96 @@
+
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}Acesso Administrativo | KitRedes{% endblock %}
+
+{% block content %}
+
+<section class="login-container">
+
+    {% if erro %}
+        <div class="alert alert-danger" role="alert">
+            {{ erro }}
+        </div>
+    {% endif %}
+
+    <div class="login-cabecalho">
+        <h1>Área Administrativa</h1>
+
+        <p>
+            Acesse o painel de gerenciamento do KitRedes.
+        </p>
+    </div>
+
+    <div class="login-dividido">
+
+        <div class="login-professor">
+
+            <div class="login-icone">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <h2>Administrador</h2>
+
+            <p>
+                Entre com suas credenciais para gerenciar a plataforma.
+            </p>
+
+            <form method="post" class="form-login">
+
+                {% csrf_token %}
+
+                <div class="mb-3 text-start">
+                    <label for="matricula-admin">
+                        Usuário
+                    </label>
+
+                    <input
+                        type="text"
+                        id="matricula-admin"
+                        name="matricula_admin"
+                        placeholder="Digite seu usuário (ex.: admin)"
+                        required
+                    >
+                </div>
+
+                <div class="mb-4 text-start">
+                    <label for="senha-admin">
+                        Senha
+                    </label>
+
+                    <input
+                        type="password"
+                        id="senha-admin"
+                        name="senha_admin"
+                        placeholder="Digite sua senha"
+                        required
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-kitredes w-100"
+                >
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Entrar como administrador
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="text-center mt-4">
+        <a
+            href="{% url 'login' %}"
+            class="link-recuperar"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Voltar para o login
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

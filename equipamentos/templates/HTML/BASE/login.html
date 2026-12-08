@@ -1,0 +1,137 @@
+
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}Entrar | KitRedes{% endblock %}
+
+{% block content %}
+
+<section class="login-container">
+
+    {% if erro %}
+        <div class="alert alert-danger" role="alert">
+            {{ erro }}
+        </div>
+    {% endif %}
+
+    <div class="login-cabecalho">
+        <h1>Acesse o KitRedes</h1>
+        <p>Entre na plataforma e aproveite os recursos de aprendizagem prática.</p>
+    </div>
+
+    <div class="login-dividido">
+
+        <!-- ÁREA DO PROFESSOR -->
+        <div class="login-professor">
+
+            <div class="login-icone">
+                <i class="bi bi-person-workspace"></i>
+            </div>
+
+            <h2>Professor</h2>
+            <p>Acesse a área de gerenciamento da plataforma.</p>
+
+            <form method="post" class="form-login">
+                {% csrf_token %}
+
+                <div class="mb-3 text-start">
+                    <label for="matricula-professor">Matrícula</label>
+                    <input
+                        type="text"
+                        id="matricula-professor"
+                        name="matricula_professor"
+                        placeholder="Digite sua matrícula"
+                    >
+                </div>
+
+                <div class="mb-3 text-start">
+                    <label for="senha-professor">Senha</label>
+                    <input
+                        type="password"
+                        id="senha-professor"
+                        name="senha_professor"
+                        placeholder="Digite sua senha"
+                    >
+                </div>
+
+                <div class="text-end mb-4">
+                    <a href="#" class="link-recuperar link-professor">
+                        Esqueceu sua senha?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-kitredes w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Entrar como professor
+                </button>
+
+                <p class="login-cadastro">
+                    Ainda não tem cadastro?
+                    <a href="{% url 'cadastro_professor' %}" class="...">
+                        Cadastro de Professor
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+        <!-- ÁREA DO ALUNO -->
+        <div class="login-aluno">
+
+            <div class="login-icone">
+                <i class="bi bi-mortarboard"></i>
+            </div>
+
+            <h2>Aluno</h2>
+            <p>Acesse seus kits e atividades educacionais.</p>
+
+            <form method="post" class="form-login form-aluno">
+                {% csrf_token %}
+
+                <div class="mb-3 text-start">
+                    <label for="matricula-aluno">Matrícula</label>
+                    <input
+                        type="text"
+                        id="matricula-aluno"
+                        name="matricula_aluno"
+                        placeholder="Digite sua matrícula"
+                    >
+                </div>
+
+                <div class="mb-3 text-start">
+                    <label for="senha-aluno">Senha</label>
+                    <input
+                        type="password"
+                        id="senha-aluno"
+                        name="senha_aluno"
+                        placeholder="Digite sua senha"
+                    >
+                </div>
+
+                <div class="text-end mb-4">
+                    <a href="#" class="link-recuperar link-aluno">
+                        Esqueceu sua senha?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-azul w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Entrar como aluno
+                </button>
+
+                <p class="login-cadastro">
+                    Ainda não tem cadastro?
+                    <a href="{% url 'cadastro_aluno' %}" class="...">
+                        Cadastro
+                    </a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

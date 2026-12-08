@@ -1,0 +1,135 @@
+
+{% extends 'equipamentos/base.html' %}
+
+{% block title %}Configurações | KitRedes{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+    <div class="mb-5">
+        <span class="badge text-bg-success mb-3">
+            Área do professor
+        </span>
+
+        <h1 class="fw-bold mb-2">
+            Configurações
+        </h1>
+
+        <p class="text-secondary mb-0">
+            Selecione uma das opções abaixo para acessar
+            e gerenciar os conteúdos da plataforma.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Categorias -->
+        <div class="col-md-6">
+
+            <div class="h-100 p-4 rounded-4 border">
+
+                <i class="bi bi-tags-fill text-success fs-1"></i>
+
+                <h2 class="h4 fw-bold mt-3">
+                    Categorias
+                </h2>
+
+                <p class="text-secondary">
+                    Organize e gerencie as categorias utilizadas
+                    na classificação dos equipamentos.
+                </p>
+
+                <a href="{% url 'lista_categorias' %}"
+                   class="btn btn-outline-success">
+                    Acessar categorias
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Equipamentos -->
+        <div class="col-md-6">
+
+            <div class="h-100 p-4 rounded-4 border">
+
+                <i class="bi bi-router-fill text-primary fs-1"></i>
+
+                <h2 class="h4 fw-bold mt-3">
+                    Equipamentos
+                </h2>
+
+                <p class="text-secondary">
+                    Cadastre, consulte e organize os equipamentos
+                    utilizados nos kits educacionais.
+                </p>
+
+                <a href="{% url 'lista_equipamentos' %}"
+                   class="btn btn-outline-primary">
+                    Acessar equipamentos
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Kits -->
+        <div class="col-md-6">
+
+            <div class="h-100 p-4 rounded-4 border">
+
+                <i class="bi bi-box-seam-fill text-warning fs-1"></i>
+
+                <h2 class="h4 fw-bold mt-3">
+                    Kits
+                </h2>
+
+                <p class="text-secondary">
+                    Gerencie os kits didáticos e organize
+                    os equipamentos que compõem cada kit.
+                </p>
+
+                <a href="{% url 'lista_kits' %}"
+                   class="btn btn-outline-warning">
+                    Acessar kits
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Atividades -->
+        <div class="col-md-6">
+
+            <div class="h-100 p-4 rounded-4 border">
+
+                <i class="bi bi-journal-text text-success fs-1"></i>
+
+                <h2 class="h4 fw-bold mt-3">
+                    Atividades
+                </h2>
+
+                <p class="text-secondary">
+                    Crie e organize atividades práticas
+                    e suas respectivas etapas.
+                </p>
+
+                <a href="{% url 'lista_atividades' %}"
+                   class="btn btn-outline-success">
+                    Acessar atividades
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

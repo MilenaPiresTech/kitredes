@@ -1,25 +1,20 @@
-from django.contrib.auth.decorators import login_required
-from equipamentos.permissoes import catalogo_required
 import secrets
 from datetime import timedelta
 
-from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib import messages
+from django.contrib.auth import (
+    authenticate,
+    login as auth_login,
+    logout as auth_logout,
+)
+from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
-from django.db import transaction
-from django.shortcuts import render, redirect
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.contrib import messages
-from django.core.paginator import Paginator
-from django.db.models import Q
-from django.contrib.auth.decorators import user_passes_test
-from django.db import transaction, IntegrityError
 from django.views.decorators.http import require_POST
-
-MAX_TENTATIVAS_CODIGO = 5
-
-from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import (
     Categoria,
@@ -43,19 +38,17 @@ from .forms import (
     EtapaForm,
 )
 
-@login_required(login_url='login')
-@require_POST
-def logout_view(request):
-    auth_logout(request)
-    messages.success(request, 'Você saiu da sua conta.')
-    return redirect('login')
-
-
-ITENS_POR_PAGINA = 9
-
+from .permissoes import catalogo_required
 
 def dashboard(request):
     return render(request, 'equipamentos/dashboard.html')
+
+
+
+def logout_view(request):
+    auth_logout(request)
+    return redirect('inicio')
+
 
 
 def login(request):
@@ -88,13 +81,17 @@ def login(request):
                 perfil = usuario.perfil
             except Perfil.DoesNotExist:
                 perfil = None
-            
+
             if usuario.is_staff:
                 auth_login(request, usuario)
-                return redirect('solicitacoes_professores')
+                return redirect('painel_administrativo')
 
             if perfil and perfil.tipo_usuario == tipo_esperado:
                 auth_login(request, usuario)
+
+                if perfil.tipo_usuario == 'professor':
+                    return redirect('configuracoes_professor')
+
                 return redirect('inicio')
 
         erro = 'Matrícula ou senha inválida.'
@@ -105,7 +102,68 @@ def login(request):
         {'erro': erro}
     )
 
+def login_administrador(request):
+    erro = None
 
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect('painel_administrativo')
+
+    if request.method == 'POST':
+        matricula = request.POST.get('matricula_admin', '').strip()
+        senha = request.POST.get('senha_admin', '')
+
+        usuario = authenticate(
+            request,
+            username=matricula,
+            password=senha
+        )
+
+        if usuario is not None and usuario.is_staff:
+            auth_login(request, usuario)
+            return redirect('painel_administrativo')
+
+        erro = 'Matrícula ou senha inválida, ou usuário sem permissão de administrador.'
+
+    return render(
+        request,
+        'equipamentos/login_administrador.html',
+        {'erro': erro}
+    )
+
+
+def _verificar_administrador(request):
+    if not request.user.is_authenticated:
+        return redirect('login_administrador')
+
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            'Você não tem permissão para acessar essa área.'
+        )
+        return redirect('inicio')
+
+    return None
+
+
+def painel_administrativo(request):
+    resposta = _verificar_administrador(request)
+
+    if resposta:
+        return resposta
+
+    solicitacoes_pendentes = SolicitacaoProfessor.objects.filter(
+        status=SolicitacaoProfessor.PENDENTE
+    ).count()
+
+    contexto = {
+        'solicitacoes_pendentes': solicitacoes_pendentes,
+    }
+
+    return render(
+        request,
+        'equipamentos/painel_administrativo.html',
+        contexto
+    )
 
 def cadastro_aluno(request):
     erro = None
@@ -248,20 +306,8 @@ def cadastro_aluno(request):
                         codigo,
                         verificacao.codigo_hash
                     ):
-                        verificacao.tentativas += 1
-
-                        if verificacao.tentativas >= MAX_TENTATIVAS_CODIGO:
-                            verificacao.usado = True
-                            erro = (
-                                'Muitas tentativas incorretas. '
-                                'Solicite um novo código.'
-                            )
-                            verificacao_pendente = False
-                        else:
-                            erro = 'Código de verificação incorreto.'
-                            verificacao_pendente = True
-
-                        verificacao.save(update_fields=['tentativas', 'usado'])
+                        erro = 'Código de verificação incorreto.'
+                        verificacao_pendente = True
 
                     else:
                         try:
@@ -470,7 +516,7 @@ def finalizar_cadastro_professor(request):
 
                 auth_login(request, usuario)
 
-                return redirect('inicio')
+                return redirect('configuracoes_professor')
 
             except IntegrityError:
                 erro = (
@@ -492,6 +538,11 @@ def finalizar_cadastro_professor(request):
 )
 def solicitacoes_professores(request):
 
+    resposta = _verificar_administrador(request)
+
+    if resposta:
+        return resposta
+
     solicitacoes = SolicitacaoProfessor.objects.all().order_by(
         '-criado_em'
     )
@@ -508,7 +559,14 @@ def solicitacoes_professores(request):
     lambda usuario: usuario.is_authenticated and usuario.is_staff,
     login_url='login'
 )
+
+
 def aprovar_solicitacao_professor(request, id):
+
+    resposta = _verificar_administrador(request)
+
+    if resposta:
+        return resposta
 
     solicitacao = get_object_or_404(
         SolicitacaoProfessor,
@@ -570,13 +628,19 @@ def aprovar_solicitacao_professor(request, id):
 
     return redirect('solicitacoes_professores')
 
-
 @require_POST
 @user_passes_test(
     lambda usuario: usuario.is_authenticated and usuario.is_staff,
     login_url='login'
 )
+
+
 def recusar_solicitacao_professor(request, id):
+
+    resposta = _verificar_administrador(request)
+
+    if resposta:
+        return resposta
 
     solicitacao = get_object_or_404(
         SolicitacaoProfessor,
@@ -599,28 +663,16 @@ def recusar_solicitacao_professor(request, id):
 
 # CRUD DE CATEGORIA
 
-@login_required(login_url='login')
 def lista_categorias(request):
-    categorias = Categoria.objects.order_by('nome')
-
-    busca = request.GET.get('q', '').strip()
-    if busca:
-        categorias = categorias.filter(
-            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
-        )
-
-    categorias_pagina = Paginator(categorias, ITENS_POR_PAGINA).get_page(
-        request.GET.get('page')
-    )
+    categorias = Categoria.objects.all()
 
     return render(
         request,
         'equipamentos/categorias/lista.html',
-        {'categorias': categorias_pagina, 'busca': busca}
+        {'categorias': categorias}
     )
 
 
-@catalogo_required
 def nova_categoria(request):
 
     if request.method == 'POST':
@@ -629,8 +681,6 @@ def nova_categoria(request):
         if form.is_valid():
             form.save()
             return redirect('lista_categorias')
-
-        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = CategoriaForm()
@@ -645,7 +695,6 @@ def nova_categoria(request):
     )
 
 
-@login_required(login_url='login')
 def detalhes_categoria(request, id):
 
     categoria = get_object_or_404(
@@ -660,7 +709,6 @@ def detalhes_categoria(request, id):
     )
 
 
-@catalogo_required
 def editar_categoria(request, id):
 
     categoria = get_object_or_404(
@@ -681,8 +729,6 @@ def editar_categoria(request, id):
                 id=categoria.id
             )
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = CategoriaForm(
             instance=categoria
@@ -698,7 +744,6 @@ def editar_categoria(request, id):
     )
 
 
-@catalogo_required
 def excluir_categoria(request, id):
 
     categoria = get_object_or_404(
@@ -718,40 +763,16 @@ def excluir_categoria(request, id):
 
 # CRUD DE EQUIPAMENTO
 
-@login_required(login_url='login')
 def lista_equipamentos(request):
-    equipamentos = Equipamento.objects.select_related(
-        'categoria'
-    ).order_by('nome')
-
-    busca = request.GET.get('q', '').strip()
-    categoria_id = request.GET.get('categoria', '').strip()
-
-    if busca:
-        equipamentos = equipamentos.filter(
-            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
-        )
-
-    if categoria_id:
-        equipamentos = equipamentos.filter(categoria_id=categoria_id)
-
-    equipamentos_pagina = Paginator(
-        equipamentos, ITENS_POR_PAGINA
-    ).get_page(request.GET.get('page'))
+    equipamentos = Equipamento.objects.all()
 
     return render(
         request,
         'equipamentos/lista.html',
-        {
-            'equipamentos': equipamentos_pagina,
-            'categorias': Categoria.objects.all(),
-            'busca': busca,
-            'categoria_selecionada': categoria_id,
-        }
+        {'equipamentos': equipamentos}
     )
 
 
-@catalogo_required
 def novo_equipamento(request):
 
     if request.method == 'POST':
@@ -763,8 +784,6 @@ def novo_equipamento(request):
         if form.is_valid():
             form.save()
             return redirect('lista_equipamentos')
-
-        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = EquipamentoForm()
@@ -779,7 +798,6 @@ def novo_equipamento(request):
     )
 
 
-@login_required(login_url='login')
 def detalhes_equipamento(request, id):
 
     equipamento = get_object_or_404(
@@ -794,7 +812,6 @@ def detalhes_equipamento(request, id):
     )
 
 
-@catalogo_required
 def editar_equipamento(request, id):
 
     equipamento = get_object_or_404(
@@ -816,8 +833,6 @@ def editar_equipamento(request, id):
                 id=equipamento.id
             )
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = EquipamentoForm(
             instance=equipamento
@@ -833,7 +848,6 @@ def editar_equipamento(request, id):
     )
 
 
-@catalogo_required
 def excluir_equipamento(request, id):
 
     equipamento = get_object_or_404(
@@ -853,28 +867,16 @@ def excluir_equipamento(request, id):
 
 # CRUD DE KIT
 
-@login_required(login_url='login')
 def lista_kits(request):
-    kits = Kit.objects.order_by('nome')
-
-    busca = request.GET.get('q', '').strip()
-    if busca:
-        kits = kits.filter(
-            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
-        )
-
-    kits_pagina = Paginator(kits, ITENS_POR_PAGINA).get_page(
-        request.GET.get('page')
-    )
+    kits = Kit.objects.all()
 
     return render(
         request,
         'equipamentos/kits/lista.html',
-        {'kits': kits_pagina, 'busca': busca}
+        {'kits': kits}
     )
 
 
-@catalogo_required
 def novo_kit(request):
     if request.method == 'POST':
         form = KitForm(request.POST, request.FILES)
@@ -896,8 +898,6 @@ def novo_kit(request):
                 messages.success(request, 'Kit cadastrado com sucesso!')
                 return redirect('detalhes_kit', id=kit.id)
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = KitForm()
 
@@ -913,7 +913,6 @@ def novo_kit(request):
         contexto
     )
 
-@login_required(login_url='login')
 def detalhes_kit(request, id):
     kit = get_object_or_404(
         Kit.objects.prefetch_related(
@@ -929,7 +928,6 @@ def detalhes_kit(request, id):
         {'kit': kit}
     )
 
-@catalogo_required
 def editar_kit(request, id):
     kit = get_object_or_404(Kit, id=id)
 
@@ -966,8 +964,6 @@ def editar_kit(request, id):
                 messages.success(request, 'Kit atualizado com sucesso!')
                 return redirect('detalhes_kit', id=kit.id)
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = KitForm(instance=kit)
 
@@ -985,7 +981,6 @@ def editar_kit(request, id):
     )
 
 
-@catalogo_required
 def excluir_kit(request, id):
 
     kit = get_object_or_404(
@@ -1005,7 +1000,6 @@ def excluir_kit(request, id):
 
 # GERENCIAMENTO DE ITENS DO KIT
 
-@catalogo_required
 def adicionar_item_kit(request, kit_id):
 
     kit = get_object_or_404(
@@ -1027,8 +1021,6 @@ def adicionar_item_kit(request, kit_id):
                 id=kit.id
             )
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = ItemKitForm()
 
@@ -1043,7 +1035,6 @@ def adicionar_item_kit(request, kit_id):
     )
 
 
-@catalogo_required
 def editar_item_kit(request, id):
 
     item = get_object_or_404(
@@ -1065,8 +1056,6 @@ def editar_item_kit(request, id):
                 id=item.kit.id
             )
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = ItemKitForm(
             instance=item
@@ -1083,7 +1072,6 @@ def editar_item_kit(request, id):
     )
 
 
-@catalogo_required
 def excluir_item_kit(request, id):
 
     item = get_object_or_404(
@@ -1111,40 +1099,18 @@ def excluir_item_kit(request, id):
 
 # CRUD DE ATIVIDADE
 
-@login_required(login_url='login')
 def lista_atividades(request):
-    atividades = Atividade.objects.select_related('kit').order_by('titulo')
-
-    busca = request.GET.get('q', '').strip()
-    kit_id = request.GET.get('kit', '').strip()
-
-    if busca:
-        atividades = atividades.filter(
-            Q(titulo__icontains=busca) |
-            Q(objetivo__icontains=busca) |
-            Q(descricao__icontains=busca)
-        )
-
-    if kit_id:
-        atividades = atividades.filter(kit_id=kit_id)
-
-    atividades_pagina = Paginator(
-        atividades, ITENS_POR_PAGINA
-    ).get_page(request.GET.get('page'))
+    atividades = Atividade.objects.select_related(
+        'kit'
+    ).all()
 
     return render(
         request,
         'equipamentos/atividades/lista.html',
-        {
-            'atividades': atividades_pagina,
-            'kits': Kit.objects.all(),
-            'busca': busca,
-            'kit_selecionado': kit_id,
-        }
+        {'atividades': atividades}
     )
 
 
-@catalogo_required
 def nova_atividade(request):
     if request.method == 'POST':
         form = AtividadeForm(request.POST)
@@ -1159,8 +1125,6 @@ def nova_atividade(request):
 
             return redirect('detalhes_atividade', id=atividade.id)
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = AtividadeForm()
 
@@ -1174,7 +1138,6 @@ def nova_atividade(request):
     )
 
 
-@login_required(login_url='login')
 def detalhes_atividade(request, id):
     atividade = get_object_or_404(
         Atividade.objects.select_related('kit').prefetch_related('etapas'),
@@ -1188,7 +1151,6 @@ def detalhes_atividade(request, id):
     )
 
 
-@catalogo_required
 def editar_atividade(request, id):
     atividade = get_object_or_404(
         Atividade,
@@ -1214,8 +1176,6 @@ def editar_atividade(request, id):
                 id=atividade.id
             )
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = AtividadeForm(
             instance=atividade
@@ -1231,7 +1191,6 @@ def editar_atividade(request, id):
     )
 
 
-@catalogo_required
 def excluir_atividade(request, id):
     atividade = get_object_or_404(
         Atividade,
@@ -1256,28 +1215,16 @@ def excluir_atividade(request, id):
 
 # CRUD DE ETAPA
 
-@login_required(login_url='login')
 def lista_etapas(request):
-    etapas = Etapa.objects.select_related('atividade').all()
-
-    busca = request.GET.get('q', '').strip()
-    if busca:
-        etapas = etapas.filter(
-            Q(titulo__icontains=busca) | Q(descricao__icontains=busca)
-        )
-
-    etapas_pagina = Paginator(etapas, ITENS_POR_PAGINA).get_page(
-        request.GET.get('page')
-    )
+    etapas = Etapa.objects.all()
 
     return render(
         request,
         'equipamentos/etapas/lista.html',
-        {'etapas': etapas_pagina, 'busca': busca}
+        {'etapas': etapas}
     )
 
 
-@catalogo_required
 def nova_etapa(request):
 
     if request.method == 'POST':
@@ -1286,8 +1233,6 @@ def nova_etapa(request):
         if form.is_valid():
             form.save()
             return redirect('lista_etapas')
-
-        messages.error(request, 'Corrija os erros abaixo.')
 
     else:
         form = EtapaForm()
@@ -1302,7 +1247,6 @@ def nova_etapa(request):
     )
 
 
-@login_required(login_url='login')
 def detalhes_etapa(request, id):
 
     etapa = get_object_or_404(
@@ -1317,7 +1261,6 @@ def detalhes_etapa(request, id):
     )
 
 
-@catalogo_required
 def editar_etapa(request, id):
 
     etapa = get_object_or_404(
@@ -1340,8 +1283,6 @@ def editar_etapa(request, id):
                 id=etapa.id
             )
 
-        messages.error(request, 'Corrija os erros abaixo.')
-
     else:
         form = EtapaForm(
             instance=etapa
@@ -1357,7 +1298,6 @@ def editar_etapa(request, id):
     )
 
 
-@catalogo_required
 def excluir_etapa(request, id):
 
     etapa = get_object_or_404(
@@ -1480,5 +1420,13 @@ def processar_composicao_kit(request, form):
             return None
 
         composicao.append((equipamento, quantidade))
-
+        
     return composicao
+
+
+@catalogo_required
+def configuracoes_professor(request):
+    return render(
+        request,
+        'equipamentos/configuracoes_professor.html'
+    )

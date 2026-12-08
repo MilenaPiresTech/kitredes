@@ -249,5 +249,27 @@ path(
     name='excluir_etapa'
 ),
 
+path(
+    'configuracoes/',
+    views.configuracoes_professor,
+    name='configuracoes_professor'
+),
+
+# =========================
+# ÁREA ADMINISTRATIVA
+# =========================
+
+path(
+    'administracao/login/',
+    views.login_administrador,
+    name='login_administrador'
+),
+
+path(
+    'administracao/painel/',
+    views.painel_administrativo,
+    name='painel_administrativo'
+),
+
 ]
 
