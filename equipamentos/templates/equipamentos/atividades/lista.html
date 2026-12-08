@@ -1,5 +1,5 @@
 
-{% extends 'equipamentos/base.html' %}
+{{% extends 'HTML/BASE/base.html' %}
 
 {% block title %}Atividades | KitRedes{% endblock %}
 
@@ -145,7 +145,7 @@
                 </table>
             </div>
 
-        {% include 'equipamentos/_paginacao.html' with page_obj=atividades %}
+        {% include 'HTML/BASE/_paginacao.html' with page_obj=atividades %}
 
         {% else %}
 

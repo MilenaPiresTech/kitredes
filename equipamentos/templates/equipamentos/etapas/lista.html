@@ -1,4 +1,4 @@
-{% extends 'equipamentos/base.html' %}
+{{% extends 'HTML/BASE/base.html' %}
 
 {% block title %}
 Etapas
@@ -106,7 +106,7 @@ Etapas
 
             </div>
 
-        {% include 'equipamentos/_paginacao.html' with page_obj=etapas %}
+        {% include 'HTML/BASE/_paginacao.html' with page_obj=etapas %}
 
         {% else %}
 

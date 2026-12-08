@@ -21,6 +21,27 @@ path('logout/', views.logout_view, name='logout'),
     name='login'
 ),
 
+# Área do aluno
+path(
+    'aluno/painel/',
+    views.painel_aluno,
+    name='painel_aluno'
+),
+
+# Atividades disponíveis para o aluno
+path(
+    'aluno/atividades/',
+    views.atividades_aluno,
+    name='atividades_aluno'
+),
+
+# Detalhes da atividade para o aluno
+path(
+    'aluno/atividades/<int:id>/',
+    views.detalhes_atividade_aluno,
+    name='detalhes_atividade_aluno'
+),
+
 #Cadastro aluno
 path(
     'cadastro/aluno/',

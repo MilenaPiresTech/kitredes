@@ -1,0 +1,80 @@
+
+{{% extends 'HTML/BASE/base.html' %}
+
+{% block title %}Painel do Aluno | KitRedes{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Boas-vindas -->
+    <div class="mb-5">
+        <h2 class="fw-bold">
+            Olá, {{ request.user.first_name|default:request.user.username }}!
+        </h2>
+
+        <p class="text-muted mb-0">
+            Bem-vindo(a) ao KitRedes. Aqui você encontra as atividades
+            práticas e os materiais necessários para seus estudos.
+        </p>
+    </div>
+
+    <!-- Identificação do aluno -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                    <i class="bi bi-person-fill text-success fs-3"></i>
+                </div>
+
+                <div>
+                    <h5 class="fw-bold mb-1">Área do estudante</h5>
+
+                    <p class="text-muted mb-0">
+                        Matrícula: {{ perfil.matricula }}
+                    </p>
+
+                    {% if perfil.semestre %}
+                        <small class="text-muted">
+                            {{ perfil.semestre }}º semestre
+                        </small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acesso às atividades -->
+    <div class="row g-4">
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <div class="rounded-3 bg-primary bg-opacity-10
+                                d-inline-flex p-3 mb-3">
+                        <i class="bi bi-journal-text text-primary fs-3"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Atividades práticas</h5>
+
+                    <p class="text-muted">
+                        Consulte as atividades disponibilizadas pelos
+                        professores e explore os conteúdos.
+                    </p>
+
+                    <a href="{% url 'atividades_aluno' %}"
+                       class="btn btn-kitredes w-100 mt-2">
+                        Ver atividades
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

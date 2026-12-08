@@ -1,3 +1,4 @@
+
 import secrets
 from datetime import timedelta
 
@@ -40,17 +41,17 @@ from .forms import (
 
 from .permissoes import catalogo_required
 
-def dashboard(request):
-    return render(request, 'equipamentos/dashboard.html')
+# PÁGINAS INICIAIS
 
+def dashboard(request):
+    return render(request, 'HTML/BASE/dashboard.html')
 
 
 def logout_view(request):
     auth_logout(request)
     return redirect('inicio')
 
-
-
+# LOGIN
 def login(request):
     erro = None
 
@@ -92,16 +93,78 @@ def login(request):
                 if perfil.tipo_usuario == 'professor':
                     return redirect('configuracoes_professor')
 
+                if perfil.tipo_usuario == 'aluno':
+                    return redirect('painel_aluno')
+
                 return redirect('inicio')
 
         erro = 'Matrícula ou senha inválida.'
 
     return render(
         request,
-        'equipamentos/login.html',
+        'HTML/BASE/login.html',
         {'erro': erro}
     )
 
+# ÁREA DO ALUNO
+
+def painel_aluno(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    try:
+        perfil = request.user.perfil
+    except Perfil.DoesNotExist:
+        messages.error(request, 'Perfil de aluno não encontrado.')
+        return redirect('login')
+
+    if perfil.tipo_usuario != 'aluno':
+        messages.error(request, 'Esta área é exclusiva para estudantes.')
+        return redirect('inicio')
+
+    return render(
+        request,
+        'aluno/painel_aluno.html',
+        {'perfil': perfil}
+    )
+
+# ÁREA DO ALUNO - ATIVIDADES
+
+def atividades_aluno(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    if not hasattr(request.user, 'perfil') or request.user.perfil.tipo_usuario != 'aluno':
+        return redirect('inicio')
+
+    atividades = Atividade.objects.select_related('kit').all()
+
+    return render(
+        request,
+        'aluno/atividades_aluno.html',
+        {'atividades': atividades}
+    )
+
+
+def detalhes_atividade_aluno(request, id):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    if not hasattr(request.user, 'perfil') or request.user.perfil.tipo_usuario != 'aluno':
+        return redirect('inicio')
+
+    atividade = get_object_or_404(
+        Atividade.objects.select_related('kit').prefetch_related('etapas'),
+        id=id
+    )
+
+    return render(
+        request,
+        'aluno/detalhes_atividade_aluno.html',
+        {'atividade': atividade}
+    )
+
+# ADMINISTRAÇÃO
 def login_administrador(request):
     erro = None
 
@@ -122,11 +185,14 @@ def login_administrador(request):
             auth_login(request, usuario)
             return redirect('painel_administrativo')
 
-        erro = 'Matrícula ou senha inválida, ou usuário sem permissão de administrador.'
+        erro = (
+            'Matrícula ou senha inválida, ou usuário sem '
+            'permissão de administrador.'
+        )
 
     return render(
         request,
-        'equipamentos/login_administrador.html',
+        'administração/login_administrador.html',
         {'erro': erro}
     )
 
@@ -161,9 +227,11 @@ def painel_administrativo(request):
 
     return render(
         request,
-        'equipamentos/painel_administrativo.html',
+        'administração/painel_administrativo.html',
         contexto
     )
+
+# CADASTRO DE ALUNO
 
 def cadastro_aluno(request):
     erro = None
@@ -180,7 +248,6 @@ def cadastro_aluno(request):
         confirmar_senha = request.POST.get('confirmar_senha', '')
         codigo = request.POST.get('codigo_verificacao', '').strip()
 
-        # Identifica se o aluno está na etapa de confirmação.
         etapa_confirmacao = request.POST.get('codigo_enviado') == '1'
         verificacao_pendente = etapa_confirmacao
 
@@ -191,7 +258,6 @@ def cadastro_aluno(request):
             'semestre': semestre,
         }
 
-        # Valida os dados informados.
         if not all([matricula, nome, email, semestre, senha, confirmar_senha]):
             erro = 'Preencha todos os campos.'
 
@@ -205,7 +271,6 @@ def cadastro_aluno(request):
             erro = 'A senha deve possuir pelo menos 8 caracteres.'
 
         else:
-            # Confere a autorização do aluno.
             autorizacao = AutorizacaoAcesso.objects.filter(
                 matricula=matricula,
                 email__iexact=email,
@@ -232,11 +297,9 @@ def cadastro_aluno(request):
             elif User.objects.filter(username=matricula).exists():
                 erro = 'Já existe uma conta cadastrada com essa matrícula.'
 
-            #Geração do código.
             elif not etapa_confirmacao:
                 codigo_gerado = f'{secrets.randbelow(1000000):06d}'
 
-                # Invalida códigos anteriores ainda não utilizados.
                 CodigoVerificacao.objects.filter(
                     matricula=matricula,
                     email=email,
@@ -276,7 +339,6 @@ def cadastro_aluno(request):
                         'Tente novamente.'
                     )
 
-            # Confirmação do código.
             else:
                 if not codigo:
                     erro = 'Informe o código de verificação.'
@@ -312,7 +374,6 @@ def cadastro_aluno(request):
                     else:
                         try:
                             with transaction.atomic():
-                                # Confere novamente antes de criar a conta.
                                 if User.objects.filter(
                                     username=matricula
                                 ).exists():
@@ -350,7 +411,7 @@ def cadastro_aluno(request):
 
     return render(
         request,
-        'equipamentos/cadastro_aluno.html',
+        'aluno/cadastro_aluno.html',
         {
             'erro': erro,
             'sucesso': sucesso,
@@ -359,6 +420,8 @@ def cadastro_aluno(request):
         }
     )
 
+
+# CADASTRO DE PROFESSOR
 
 def cadastro_professor(request):
     erro = None
@@ -384,9 +447,7 @@ def cadastro_professor(request):
         elif User.objects.filter(username=matricula).exists():
             erro = 'Já existe uma conta cadastrada com essa matrícula.'
 
-        elif (
-            User.objects.filter(email__iexact=email).exists()
-        ):
+        elif User.objects.filter(email__iexact=email).exists():
             erro = 'Já existe uma conta cadastrada com esse e-mail.'
 
         elif (
@@ -446,13 +507,14 @@ def cadastro_professor(request):
 
     return render(
         request,
-        'equipamentos/cadastro_professor.html',
+        'professor/cadastro_professor.html',
         {
             'erro': erro,
             'sucesso': sucesso,
             'dados': dados,
         }
     )
+
 
 def finalizar_cadastro_professor(request):
     erro = None
@@ -515,7 +577,6 @@ def finalizar_cadastro_professor(request):
                     )
 
                 auth_login(request, usuario)
-
                 return redirect('configuracoes_professor')
 
             except IntegrityError:
@@ -526,7 +587,7 @@ def finalizar_cadastro_professor(request):
 
     return render(
         request,
-        'equipamentos/cadastro_professor_conta.html',
+        'professor/cadastro_professor_conta.html',
         {'erro': erro}
     )
 
@@ -537,7 +598,6 @@ def finalizar_cadastro_professor(request):
     login_url='login'
 )
 def solicitacoes_professores(request):
-
     resposta = _verificar_administrador(request)
 
     if resposta:
@@ -549,7 +609,7 @@ def solicitacoes_professores(request):
 
     return render(
         request,
-        'equipamentos/solicitacoes_professores.html',
+        'professor/solicitacoes_professores.html',
         {'solicitacoes': solicitacoes}
     )
 
@@ -559,10 +619,7 @@ def solicitacoes_professores(request):
     lambda usuario: usuario.is_authenticated and usuario.is_staff,
     login_url='login'
 )
-
-
 def aprovar_solicitacao_professor(request, id):
-
     resposta = _verificar_administrador(request)
 
     if resposta:
@@ -579,7 +636,6 @@ def aprovar_solicitacao_professor(request, id):
 
     try:
         with transaction.atomic():
-
             por_matricula = AutorizacaoAcesso.objects.filter(
                 matricula=solicitacao.matricula
             ).first()
@@ -589,7 +645,9 @@ def aprovar_solicitacao_professor(request, id):
             ).first()
 
             if por_matricula and por_email and por_matricula.pk != por_email.pk:
-                raise ValueError('Matrícula e e-mail já pertencem a cadastros diferentes.')
+                raise ValueError(
+                    'Matrícula e e-mail já pertencem a cadastros diferentes.'
+                )
 
             autorizacao = por_matricula or por_email
 
@@ -628,15 +686,13 @@ def aprovar_solicitacao_professor(request, id):
 
     return redirect('solicitacoes_professores')
 
+
 @require_POST
 @user_passes_test(
     lambda usuario: usuario.is_authenticated and usuario.is_staff,
     login_url='login'
 )
-
-
 def recusar_solicitacao_professor(request, id):
-
     resposta = _verificar_administrador(request)
 
     if resposta:
@@ -674,7 +730,6 @@ def lista_categorias(request):
 
 
 def nova_categoria(request):
-
     if request.method == 'POST':
         form = CategoriaForm(request.POST)
 
@@ -696,11 +751,7 @@ def nova_categoria(request):
 
 
 def detalhes_categoria(request, id):
-
-    categoria = get_object_or_404(
-        Categoria,
-        id=id
-    )
+    categoria = get_object_or_404(Categoria, id=id)
 
     return render(
         request,
@@ -710,29 +761,17 @@ def detalhes_categoria(request, id):
 
 
 def editar_categoria(request, id):
-
-    categoria = get_object_or_404(
-        Categoria,
-        id=id
-    )
+    categoria = get_object_or_404(Categoria, id=id)
 
     if request.method == 'POST':
-        form = CategoriaForm(
-            request.POST,
-            instance=categoria
-        )
+        form = CategoriaForm(request.POST, instance=categoria)
 
         if form.is_valid():
             form.save()
-            return redirect(
-                'detalhes_categoria',
-                id=categoria.id
-            )
+            return redirect('detalhes_categoria', id=categoria.id)
 
     else:
-        form = CategoriaForm(
-            instance=categoria
-        )
+        form = CategoriaForm(instance=categoria)
 
     return render(
         request,
@@ -745,11 +784,7 @@ def editar_categoria(request, id):
 
 
 def excluir_categoria(request, id):
-
-    categoria = get_object_or_404(
-        Categoria,
-        id=id
-    )
+    categoria = get_object_or_404(Categoria, id=id)
 
     if request.method == 'POST':
         categoria.delete()
@@ -768,18 +803,14 @@ def lista_equipamentos(request):
 
     return render(
         request,
-        'equipamentos/lista.html',
+        'HTML/BASE/lista.html',
         {'equipamentos': equipamentos}
     )
 
 
 def novo_equipamento(request):
-
     if request.method == 'POST':
-        form = EquipamentoForm(
-            request.POST,
-            request.FILES
-        )
+        form = EquipamentoForm(request.POST, request.FILES)
 
         if form.is_valid():
             form.save()
@@ -790,7 +821,7 @@ def novo_equipamento(request):
 
     return render(
         request,
-        'equipamentos/formulario.html',
+        'HTML/BASE/formulario.html',
         {
             'form': form,
             'titulo': 'Adicionar equipamento'
@@ -799,25 +830,17 @@ def novo_equipamento(request):
 
 
 def detalhes_equipamento(request, id):
-
-    equipamento = get_object_or_404(
-        Equipamento,
-        id=id
-    )
+    equipamento = get_object_or_404(Equipamento, id=id)
 
     return render(
         request,
-        'equipamentos/detalhes.html',
+        'HTML/BASE/detalhes.html',
         {'equipamento': equipamento}
     )
 
 
 def editar_equipamento(request, id):
-
-    equipamento = get_object_or_404(
-        Equipamento,
-        id=id
-    )
+    equipamento = get_object_or_404(Equipamento, id=id)
 
     if request.method == 'POST':
         form = EquipamentoForm(
@@ -828,19 +851,14 @@ def editar_equipamento(request, id):
 
         if form.is_valid():
             form.save()
-            return redirect(
-                'detalhes_equipamento',
-                id=equipamento.id
-            )
+            return redirect('detalhes_equipamento', id=equipamento.id)
 
     else:
-        form = EquipamentoForm(
-            instance=equipamento
-        )
+        form = EquipamentoForm(instance=equipamento)
 
     return render(
         request,
-        'equipamentos/formulario.html',
+        'HTML/BASE/formulario.html',
         {
             'form': form,
             'titulo': 'Editar equipamento'
@@ -849,11 +867,7 @@ def editar_equipamento(request, id):
 
 
 def excluir_equipamento(request, id):
-
-    equipamento = get_object_or_404(
-        Equipamento,
-        id=id
-    )
+    equipamento = get_object_or_404(Equipamento, id=id)
 
     if request.method == 'POST':
         equipamento.delete()
@@ -861,7 +875,7 @@ def excluir_equipamento(request, id):
 
     return render(
         request,
-        'equipamentos/excluir.html',
+        'HTML/BASE/excluir.html',
         {'equipamento': equipamento}
     )
 
@@ -913,6 +927,7 @@ def novo_kit(request):
         contexto
     )
 
+
 def detalhes_kit(request, id):
     kit = get_object_or_404(
         Kit.objects.prefetch_related(
@@ -927,6 +942,7 @@ def detalhes_kit(request, id):
         'equipamentos/kits/detalhes.html',
         {'kit': kit}
     )
+
 
 def editar_kit(request, id):
     kit = get_object_or_404(Kit, id=id)
@@ -982,11 +998,7 @@ def editar_kit(request, id):
 
 
 def excluir_kit(request, id):
-
-    kit = get_object_or_404(
-        Kit,
-        id=id
-    )
+    kit = get_object_or_404(Kit, id=id)
 
     if request.method == 'POST':
         kit.delete()
@@ -1001,25 +1013,17 @@ def excluir_kit(request, id):
 # GERENCIAMENTO DE ITENS DO KIT
 
 def adicionar_item_kit(request, kit_id):
-
-    kit = get_object_or_404(
-        Kit,
-        id=kit_id
-    )
+    kit = get_object_or_404(Kit, id=kit_id)
 
     if request.method == 'POST':
         form = ItemKitForm(request.POST)
 
         if form.is_valid():
-
             item = form.save(commit=False)
             item.kit = kit
             item.save()
 
-            return redirect(
-                'detalhes_kit',
-                id=kit.id
-            )
+            return redirect('detalhes_kit', id=kit.id)
 
     else:
         form = ItemKitForm()
@@ -1036,30 +1040,17 @@ def adicionar_item_kit(request, kit_id):
 
 
 def editar_item_kit(request, id):
-
-    item = get_object_or_404(
-        ItemKit,
-        id=id
-    )
+    item = get_object_or_404(ItemKit, id=id)
 
     if request.method == 'POST':
-        form = ItemKitForm(
-            request.POST,
-            instance=item
-        )
+        form = ItemKitForm(request.POST, instance=item)
 
         if form.is_valid():
             form.save()
-
-            return redirect(
-                'detalhes_kit',
-                id=item.kit.id
-            )
+            return redirect('detalhes_kit', id=item.kit.id)
 
     else:
-        form = ItemKitForm(
-            instance=item
-        )
+        form = ItemKitForm(instance=item)
 
     return render(
         request,
@@ -1073,36 +1064,23 @@ def editar_item_kit(request, id):
 
 
 def excluir_item_kit(request, id):
-
-    item = get_object_or_404(
-        ItemKit,
-        id=id
-    )
-
+    item = get_object_or_404(ItemKit, id=id)
     kit_id = item.kit.id
 
     if request.method == 'POST':
         item.delete()
-
-        return redirect(
-            'detalhes_kit',
-            id=kit_id
-        )
+        return redirect('detalhes_kit', id=kit_id)
 
     return render(
         request,
         'equipamentos/kits/item_excluir.html',
-        {
-            'item': item
-        }
+        {'item': item}
     )
 
 # CRUD DE ATIVIDADE
 
 def lista_atividades(request):
-    atividades = Atividade.objects.select_related(
-        'kit'
-    ).all()
+    atividades = Atividade.objects.select_related('kit').all()
 
     return render(
         request,
@@ -1152,16 +1130,10 @@ def detalhes_atividade(request, id):
 
 
 def editar_atividade(request, id):
-    atividade = get_object_or_404(
-        Atividade,
-        id=id
-    )
+    atividade = get_object_or_404(Atividade, id=id)
 
     if request.method == 'POST':
-        form = AtividadeForm(
-            request.POST,
-            instance=atividade
-        )
+        form = AtividadeForm(request.POST, instance=atividade)
 
         if form.is_valid():
             form.save()
@@ -1171,15 +1143,10 @@ def editar_atividade(request, id):
                 'Atividade atualizada com sucesso!'
             )
 
-            return redirect(
-                'detalhes_atividade',
-                id=atividade.id
-            )
+            return redirect('detalhes_atividade', id=atividade.id)
 
     else:
-        form = AtividadeForm(
-            instance=atividade
-        )
+        form = AtividadeForm(instance=atividade)
 
     return render(
         request,
@@ -1192,10 +1159,7 @@ def editar_atividade(request, id):
 
 
 def excluir_atividade(request, id):
-    atividade = get_object_or_404(
-        Atividade,
-        id=id
-    )
+    atividade = get_object_or_404(Atividade, id=id)
 
     if request.method == 'POST':
         atividade.delete()
@@ -1226,7 +1190,6 @@ def lista_etapas(request):
 
 
 def nova_etapa(request):
-
     if request.method == 'POST':
         form = EtapaForm(request.POST, request.FILES)
 
@@ -1248,11 +1211,7 @@ def nova_etapa(request):
 
 
 def detalhes_etapa(request, id):
-
-    etapa = get_object_or_404(
-        Etapa,
-        id=id
-    )
+    etapa = get_object_or_404(Etapa, id=id)
 
     return render(
         request,
@@ -1262,11 +1221,7 @@ def detalhes_etapa(request, id):
 
 
 def editar_etapa(request, id):
-
-    etapa = get_object_or_404(
-        Etapa,
-        id=id
-    )
+    etapa = get_object_or_404(Etapa, id=id)
 
     if request.method == 'POST':
         form = EtapaForm(
@@ -1277,16 +1232,10 @@ def editar_etapa(request, id):
 
         if form.is_valid():
             form.save()
-
-            return redirect(
-                'detalhes_etapa',
-                id=etapa.id
-            )
+            return redirect('detalhes_etapa', id=etapa.id)
 
     else:
-        form = EtapaForm(
-            instance=etapa
-        )
+        form = EtapaForm(instance=etapa)
 
     return render(
         request,
@@ -1299,11 +1248,7 @@ def editar_etapa(request, id):
 
 
 def excluir_etapa(request, id):
-
-    etapa = get_object_or_404(
-        Etapa,
-        id=id
-    )
+    etapa = get_object_or_404(Etapa, id=id)
 
     if request.method == 'POST':
         etapa.delete()
@@ -1315,6 +1260,8 @@ def excluir_etapa(request, id):
         {'etapa': etapa}
     )
 
+
+# FUNÇÕES AUXILIARES DOS KITS
 
 def contexto_formulario_kit(form, titulo, kit=None, request=None):
     composicao_atual = {}
@@ -1420,13 +1367,15 @@ def processar_composicao_kit(request, form):
             return None
 
         composicao.append((equipamento, quantidade))
-        
+
     return composicao
 
+
+# CONFIGURAÇÕES DO PROFESSOR
 
 @catalogo_required
 def configuracoes_professor(request):
     return render(
         request,
-        'equipamentos/configuracoes_professor.html'
+        'professor/configuracoes_professor.html'
     )

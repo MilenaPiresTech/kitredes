@@ -1,4 +1,4 @@
-{% extends 'equipamentos/base.html' %}
+{{% extends 'HTML/BASE/base.html' %}
 
 {% block title %}
 Categorias
@@ -100,7 +100,7 @@ Categorias
 
             </div>
 
-        {% include 'equipamentos/_paginacao.html' with page_obj=categorias %}
+        {% include 'HTML/BASE/_paginacao.html' with page_obj=categorias %}
 
         {% else %}
 
