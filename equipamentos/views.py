@@ -9,6 +9,8 @@ from django.contrib.auth import (
     logout as auth_logout,
 )
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
@@ -42,6 +44,9 @@ from .forms import (
 from .permissoes import catalogo_required
 
 # PÁGINAS INICIAIS
+
+ITENS_POR_PAGINA = 9
+
 
 def dashboard(request):
     return render(request, 'HTML/BASE/dashboard.html')
@@ -738,12 +743,22 @@ def recusar_solicitacao_professor(request, id):
 
 @login_required(login_url='login')
 def lista_categorias(request):
-    categorias = Categoria.objects.all()
+    categorias = Categoria.objects.order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        categorias = categorias.filter(
+            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    categorias_pagina = Paginator(categorias, ITENS_POR_PAGINA).get_page(
+        request.GET.get('page')
+    )
 
     return render(
         request,
         'equipamentos/categorias/lista.html',
-        {'categorias': categorias}
+        {'categorias': categorias_pagina, 'busca': busca}
     )
 
 
@@ -822,12 +837,32 @@ def excluir_categoria(request, id):
 
 @login_required(login_url='login')
 def lista_equipamentos(request):
-    equipamentos = Equipamento.objects.all()
+    equipamentos = Equipamento.objects.select_related('categoria').order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    categoria_id = request.GET.get('categoria', '').strip()
+
+    if busca:
+        equipamentos = equipamentos.filter(
+            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    if categoria_id:
+        equipamentos = equipamentos.filter(categoria_id=categoria_id)
+
+    equipamentos_pagina = Paginator(
+        equipamentos, ITENS_POR_PAGINA
+    ).get_page(request.GET.get('page'))
 
     return render(
         request,
         'HTML/BASE/lista.html',
-        {'equipamentos': equipamentos}
+        {
+            'equipamentos': equipamentos_pagina,
+            'categorias': Categoria.objects.order_by('nome'),
+            'busca': busca,
+            'categoria_selecionada': categoria_id,
+        }
     )
 
 
@@ -910,12 +945,22 @@ def excluir_equipamento(request, id):
 
 @login_required(login_url='login')
 def lista_kits(request):
-    kits = Kit.objects.all()
+    kits = Kit.objects.order_by('nome')
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        kits = kits.filter(
+            Q(nome__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    kits_pagina = Paginator(kits, ITENS_POR_PAGINA).get_page(
+        request.GET.get('page')
+    )
 
     return render(
         request,
         'equipamentos/kits/lista.html',
-        {'kits': kits}
+        {'kits': kits_pagina, 'busca': busca}
     )
 
 
@@ -1116,12 +1161,34 @@ def excluir_item_kit(request, id):
 
 @login_required(login_url='login')
 def lista_atividades(request):
-    atividades = Atividade.objects.select_related('kit').all()
+    atividades = Atividade.objects.select_related('kit').order_by('titulo')
+
+    busca = request.GET.get('q', '').strip()
+    kit_id = request.GET.get('kit', '').strip()
+
+    if busca:
+        atividades = atividades.filter(
+            Q(titulo__icontains=busca) |
+            Q(objetivo__icontains=busca) |
+            Q(descricao__icontains=busca)
+        )
+
+    if kit_id:
+        atividades = atividades.filter(kit_id=kit_id)
+
+    atividades_pagina = Paginator(
+        atividades, ITENS_POR_PAGINA
+    ).get_page(request.GET.get('page'))
 
     return render(
         request,
         'equipamentos/atividades/lista.html',
-        {'atividades': atividades}
+        {
+            'atividades': atividades_pagina,
+            'kits': Kit.objects.order_by('nome'),
+            'busca': busca,
+            'kit_selecionado': kit_id,
+        }
     )
 
 
@@ -1221,12 +1288,22 @@ def excluir_atividade(request, id):
 
 @login_required(login_url='login')
 def lista_etapas(request):
-    etapas = Etapa.objects.all()
+    etapas = Etapa.objects.select_related('atividade').order_by('atividade__titulo', 'ordem')
+
+    busca = request.GET.get('q', '').strip()
+    if busca:
+        etapas = etapas.filter(
+            Q(titulo__icontains=busca) | Q(descricao__icontains=busca)
+        )
+
+    etapas_pagina = Paginator(etapas, ITENS_POR_PAGINA).get_page(
+        request.GET.get('page')
+    )
 
     return render(
         request,
         'equipamentos/etapas/lista.html',
-        {'etapas': etapas}
+        {'etapas': etapas_pagina, 'busca': busca}
     )
 
 
