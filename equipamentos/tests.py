@@ -433,3 +433,96 @@ class BotoesPorPerfilTest(TestCase):
         self.client.login(username='PROF1', password='senhaforte123')
         conteudo = self.client.get(reverse('lista_categorias')).content.decode()
         self.assertIn('/editar/', conteudo)
+
+
+class LoginLogoutAutomatizadoTest(TestCase):
+
+    def setUp(self):
+        aluno = User.objects.create_user('GBI12345', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=aluno, matricula='GBI12345', tipo_usuario='aluno', semestre=3
+        )
+        professor = User.objects.create_user('PROF1', password='senhaforte123')
+        Perfil.objects.create(
+            usuario=professor, matricula='PROF1', tipo_usuario='professor'
+        )
+        User.objects.create_user('admin', password='senhaforte123', is_staff=True)
+
+    def _login_aluno(self, matricula='GBI12345', senha='senhaforte123'):
+        return self.client.post(reverse('login'), {
+            'matricula_aluno': matricula,
+            'senha_aluno': senha,
+        })
+
+    def _login_professor(self, matricula='PROF1', senha='senhaforte123'):
+        return self.client.post(reverse('login'), {
+            'matricula_professor': matricula,
+            'senha_professor': senha,
+        })
+
+    def test_login_aluno_com_dados_corretos(self):
+        resposta = self._login_aluno()
+        self.assertRedirects(resposta, reverse('inicio'))
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_login_professor_com_dados_corretos(self):
+        resposta = self._login_professor()
+        self.assertRedirects(resposta, reverse('inicio'))
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_login_com_senha_errada_nao_autentica(self):
+        resposta = self._login_aluno(senha='senhaerrada')
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, 'Matrícula ou senha inválida.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_com_matricula_inexistente_nao_autentica(self):
+        resposta = self._login_aluno(matricula='NAOEXISTE')
+        self.assertContains(resposta, 'Matrícula ou senha inválida.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_com_campos_vazios_nao_autentica(self):
+        resposta = self._login_aluno(matricula='', senha='')
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertEqual(resposta.status_code, 200)
+
+    def test_aluno_nao_entra_pela_aba_de_professor(self):
+        resposta = self._login_professor(matricula='GBI12345')
+        self.assertContains(resposta, 'Matrícula ou senha inválida.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_administrador_e_levado_as_solicitacoes(self):
+        resposta = self.client.post(reverse('login'), {
+            'matricula_professor': 'admin',
+            'senha_professor': 'senhaforte123',
+        })
+        self.assertRedirects(resposta, reverse('solicitacoes_professores'))
+
+    def test_pagina_protegida_acessivel_depois_do_login(self):
+        self._login_aluno()
+        self.assertEqual(self.client.get(reverse('lista_categorias')).status_code, 200)
+
+    def test_logout_redireciona_para_login_com_mensagem(self):
+        from django.contrib.messages import get_messages
+        self._login_aluno()
+        resposta = self.client.post(reverse('logout'))
+        self.assertRedirects(resposta, reverse('login'))
+        mensagens = [str(m) for m in get_messages(resposta.wsgi_request)]
+        self.assertIn('Você saiu da sua conta.', mensagens)
+
+    def test_logout_por_get_nao_e_permitido(self):
+        self._login_aluno()
+        resposta = self.client.get(reverse('logout'))
+        self.assertEqual(resposta.status_code, 405)
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_pagina_protegida_bloqueada_depois_do_logout(self):
+        self._login_aluno()
+        self.client.post(reverse('logout'))
+        resposta = self.client.get(reverse('lista_categorias'))
+        self.assertEqual(resposta.status_code, 302)
+        self.assertIn(reverse('login'), resposta.url)
+
+    def test_visitante_que_tenta_sair_nao_quebra(self):
+        resposta = self.client.post(reverse('logout'))
+        self.assertEqual(resposta.status_code, 302)
