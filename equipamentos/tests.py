@@ -282,7 +282,8 @@ class OrdemEtapaUnicaTest(TestCase):
             'atividade': self.atividade.id,
         })
         self.assertFalse(form.is_valid())
-        self.assertIn('ordem', form.errors)
+        self.assertTrue(form.errors, 'o formulário deveria recusar a ordem repetida')
+        self.assertIn('Etapa with this Atividade and Ordem already exists.', str(form.errors))
 
     def test_mesma_ordem_em_outra_atividade_e_permitida(self):
         outra = Atividade.objects.create(
@@ -462,12 +463,12 @@ class LoginLogoutAutomatizadoTest(TestCase):
 
     def test_login_aluno_com_dados_corretos(self):
         resposta = self._login_aluno()
-        self.assertRedirects(resposta, reverse('inicio'))
+        self.assertRedirects(resposta, reverse('painel_aluno'))
         self.assertIn('_auth_user_id', self.client.session)
 
     def test_login_professor_com_dados_corretos(self):
         resposta = self._login_professor()
-        self.assertRedirects(resposta, reverse('inicio'))
+        self.assertRedirects(resposta, reverse('configuracoes_professor'))
         self.assertIn('_auth_user_id', self.client.session)
 
     def test_login_com_senha_errada_nao_autentica(self):
@@ -496,7 +497,7 @@ class LoginLogoutAutomatizadoTest(TestCase):
             'matricula_professor': 'admin',
             'senha_professor': 'senhaforte123',
         })
-        self.assertRedirects(resposta, reverse('solicitacoes_professores'))
+        self.assertRedirects(resposta, reverse('painel_administrativo'))
 
     def test_pagina_protegida_acessivel_depois_do_login(self):
         self._login_aluno()
