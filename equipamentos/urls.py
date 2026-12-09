@@ -81,10 +81,8 @@ path(
     views.recusar_solicitacao_professor,
     name='recusar_solicitacao_professor'
 ),
-
-    # =========================
+   
     # CRUD DE CATEGORIA
-    # =========================
 
     path(
         'categorias/',
@@ -115,10 +113,8 @@ path(
         views.excluir_categoria,
         name='excluir_categoria'
     ),
-
-    # =========================
+  
     # CRUD DE EQUIPAMENTO
-    # =========================
 
     path(
         'equipamentos/',
@@ -149,10 +145,8 @@ path(
         views.excluir_equipamento,
         name='excluir_equipamento'
     ),
-
-    # =========================
+   
     # CRUD DE KIT
-    # =========================
 
     path(
         'kits/',
@@ -183,10 +177,8 @@ path(
         views.excluir_kit,
         name='excluir_kit'
     ),
-
-        # =========================
+       
     # ITENS DO KIT
-    # =========================
 
     path(
         'kits/<int:kit_id>/itens/novo/',
@@ -205,10 +197,8 @@ path(
         views.excluir_item_kit,
         name='excluir_item_kit'
     ),
-
-        # =========================
+      
     # CRUD DE ATIVIDADE
-    # =========================
 
     path(
         'atividades/',
@@ -240,9 +230,7 @@ path(
         name='excluir_atividade'
     ),
 
-    # =========================
 # CRUD DE ETAPA
-# =========================
 
 path(
     'etapas/',
@@ -276,9 +264,7 @@ path(
     name='configuracoes_professor'
 ),
 
-# =========================
 # ÁREA ADMINISTRATIVA
-# =========================
 
 path(
     'administracao/login/',

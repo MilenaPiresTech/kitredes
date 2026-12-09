@@ -308,6 +308,16 @@ A plataforma foi desenvolvida com Django e tecnologias web, priorizando a organi
 
 ---
 
+## 🎥 Vídeo de apresentação
+
+[Assistir à apresentação do KitRedes no YouTube](https://youtu.be/Za_c7UhTWH4)
+
+## 📄 Documentação do projeto
+
+O documento completo do projeto está disponível na pasta `docs`.
+
+[Visualizar PDF do projeto](docs/NOME_DO_ARQUIVO.pdf)
+
 **Projeto acadêmico — Análise e Desenvolvimento de Sistemas**
 
 **Instituto Federal Baiano — Campus Guanambi**
